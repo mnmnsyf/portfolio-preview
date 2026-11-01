@@ -549,22 +549,30 @@ const pick = (...ids: string[]) =>
     return project
   })
 
+/** Mandate Order spans two roles, so each role page shows only the systems that make its case. */
+const mandateOrder = pick('project-mo')[0]!
+const mandateOrderFor = (...systems: number[]): Project => ({
+  ...mandateOrder,
+  modules: systems.map((index) => mandateOrder.modules![index]!),
+})
+
 /**
  * Projects are listed under the role they make the case for, in the same order
- * as the role pages in the navigation. Each project appears exactly once.
+ * as the role pages in the navigation. Only Mandate Order appears under two.
  */
 export const projectGroups: ProjectGroup[] = [
   {
     id: 'engine-development',
     title: 'Engine Development',
     blurb: 'Production C++ systems, engine subsystems and native graphics SDKs.',
-    projects: pick('project-mo', 'engine-subsystems', 'angle-graphics-sdk'),
+    projects: [mandateOrderFor(0, 1, 2, 3, 4), ...pick('engine-subsystems', 'angle-graphics-sdk')],
   },
   {
     id: 'gameplay-development',
     title: 'Gameplay Development',
-    blurb: 'Crowd navigation, rehab gameplay and prototypes in Unreal Engine 5.',
-    projects: pick('orca', 'sight-tour', 'others'),
+    blurb:
+      'Gameplay systems in a shipped strategy game, crowd navigation, rehab gameplay and prototypes.',
+    projects: [mandateOrderFor(7, 5, 6), ...pick('orca', 'sight-tour', 'others')],
   },
   {
     id: 'graphics-simulation',

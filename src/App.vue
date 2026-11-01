@@ -15,20 +15,12 @@
           <div :key="route.section" class="section-view" :data-section="route.section">
             <SiteHeader v-if="route.section === 'top'" />
             <SectionBlock
-              v-else-if="route.section === 'projects'"
-              id="projects"
-              :title="t('Selected projects')"
-              heading-tag="h1"
-            >
-              <ProjectGroups :target="route.target" />
-            </SectionBlock>
-            <SectionBlock
               v-else-if="activeModule"
               :id="activeModule.id"
               :title="t(activeModule.title)"
               heading-tag="h1"
             >
-              <ModulePage :module="activeModule" />
+              <ModulePage :module="activeModule" :target="route.target" />
             </SectionBlock>
             <SectionBlock
               v-else-if="route.section === 'research'"
@@ -60,7 +52,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SiteNav from '@/components/SiteNav.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
 import SectionBlock from '@/components/SectionBlock.vue'
-import ProjectGroups from '@/components/ProjectGroups.vue'
 import ProjectEntry from '@/components/ProjectEntry.vue'
 import { articulateArena } from '@/data/publications'
 import { sections, site } from '@/data/site'
@@ -101,11 +92,11 @@ function focusMain() {
   document.getElementById('main-content')?.focus()
 }
 function scrollRoute() {
-  // Projects show one at a time: open each at the top so the index stays in view.
-  const target =
-    route.value.target && route.value.section !== 'projects'
-      ? document.getElementById(route.value.target)
-      : null
+  // Role pages show one project at a time: open at the project index so it stays in view.
+  const { section, target: id } = route.value
+  const target = id
+    ? document.getElementById(activeModule.value ? `${section}-projects` : id)
+    : null
   if (target) {
     // Layout offsets exclude the entrance transform, so deep links do not jump
     // again when the transition finishes.

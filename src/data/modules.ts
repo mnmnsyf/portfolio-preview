@@ -1,8 +1,7 @@
 /**
  * The site is organized by the roles the author is applying for. Each module
  * states what the author can do in that role, lists the skills behind it, and
- * points at the evidence: Mandate Order systems shown in full (by their index
- * in that project's modules) and the projects of the matching project group.
+ * shows the projects of the matching project group in full.
  */
 export interface SkillModule {
   id: 'engine' | 'gameplay' | 'graphics'
@@ -10,11 +9,7 @@ export interface SkillModule {
   /** One sentence a recruiter can repeat back. */
   claim: string
   skills: string[]
-  /** Mandate Order systems shown in full, as indices into its modules. */
-  systems: number[]
-  /** Further Mandate Order systems shown as one-line cards. */
-  briefSystems?: number[]
-  /** The project group whose projects are shown as evidence cards. */
+  /** The project group whose projects this page shows. */
   projectGroup: string
 }
 
@@ -36,8 +31,6 @@ export const skillModules: SkillModule[] = [
       'Code Generation',
       'Hot Reload',
     ],
-    systems: [0, 1],
-    briefSystems: [2, 3, 4],
     projectGroup: 'engine-development',
   },
   {
@@ -53,7 +46,6 @@ export const skillModules: SkillModule[] = [
       'Post-process materials',
       'Editor & Debug Tools',
     ],
-    systems: [7, 5, 6],
     projectGroup: 'gameplay-development',
   },
   {
@@ -70,7 +62,6 @@ export const skillModules: SkillModule[] = [
       'Animation Systems',
       'PyTorch',
     ],
-    systems: [],
     projectGroup: 'graphics-simulation',
   },
 ]

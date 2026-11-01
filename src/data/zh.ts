@@ -15,7 +15,6 @@ export const zh: Record<string, string> = {
   Education: '教育',
   Awards: '奖项',
   Skills: '技能',
-  'Selected projects': '精选项目',
   'Personal Website': '个人网站',
   'Main navigation': '主导航',
   Résumé: '简历',
@@ -52,7 +51,6 @@ export const zh: Record<string, string> = {
   'land ownership in Mandate Order →': 'Mandate Order 的地块系统里 →',
   About: '关于我',
   'In numbers': '数据一览',
-  'All projects →': '全部项目 →',
   Shipped: '已上线',
   'Mandate Order featured screenshots': 'Mandate Order 精选截图',
   'Digital Sky · Steam Early Access · Aug 2026': '数字天空 · Steam 抢先体验 · 2026 年 8 月',
@@ -67,8 +65,8 @@ export const zh: Record<string, string> = {
     '我是一名游戏开发，主要写对性能要求高的 C++ 系统。做过已上线策略游戏里的图算法和空间算法，也做过给开发者用的 SDK 和工具。',
   'At <a href="https://www.digisky.com/" target="_blank" rel="noopener">Chengdu Digital Sky</a> (intern to full-time, two-plus years) I owned eight production systems for <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a>, now on Steam Early Access: pathfinding for 2,000+ agents, spatial indexing, a data-driven skill system, and the input and UI frameworks.':
     '我在<a href="https://www.digisky.com/" target="_blank" rel="noopener">成都数字天空</a>的两年多里（实习转正），负责 <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a> 的八个线上系统，包括支撑 2,000+ 单位的寻路、空间索引、数据驱动的技能系统，以及输入和 UI 框架。游戏目前已在 Steam 开启抢先体验。',
-  '<strong>Seeking 2027 full-time roles in C++ software systems, backend and infrastructure, and performance engineering.</strong> M.S. in Computer Science at <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a>, May 2027 (current course: CSCI 566 Deep Learning). ICPC medalist; research assistant at UCLA\'s <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC Lab</a> and co-first author of <a href="#/research/articulatearena">ArticulateArena</a>. Recently: an <a href="#/projects/angle-graphics-sdk">ANGLE-based .NET graphics SDK</a> and <a href="#/projects/path-tracing-denoising">deep learning for path-tracing denoising</a> in PyTorch.':
-    '<strong>正在找 2027 年的游戏开发全职岗位，偏 C++ 游戏系统、引擎与工具、性能优化方向。</strong>目前在 <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a> 读计算机硕士，2027 年 5 月毕业（这学期在上 CSCI 566 深度学习）。拿过 ICPC 奖牌；在 UCLA <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC 实验室</a>做研究助理，是 <a href="#/research/articulatearena">ArticulateArena</a> 的共同一作。最近在做基于 ANGLE 的 <a href="#/projects/angle-graphics-sdk">.NET 图形 SDK</a>，以及用 PyTorch 做<a href="#/projects/path-tracing-denoising">路径追踪的深度学习降噪</a>。',
+  '<strong>Seeking 2027 full-time roles in C++ software systems, backend and infrastructure, and performance engineering.</strong> M.S. in Computer Science at <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a>, May 2027 (current course: CSCI 566 Deep Learning). ICPC medalist; research assistant at UCLA\'s <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC Lab</a> and co-first author of <a href="#/research/articulatearena">ArticulateArena</a>. Recently: an <a href="#/engine/angle-graphics-sdk">ANGLE-based .NET graphics SDK</a> and <a href="#/graphics/path-tracing-denoising">deep learning for path-tracing denoising</a> in PyTorch.':
+    '<strong>正在找 2027 年的游戏开发全职岗位，偏 C++ 游戏系统、引擎与工具、性能优化方向。</strong>目前在 <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a> 读计算机硕士，2027 年 5 月毕业（这学期在上 CSCI 566 深度学习）。拿过 ICPC 奖牌；在 UCLA <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC 实验室</a>做研究助理，是 <a href="#/research/articulatearena">ArticulateArena</a> 的共同一作。最近在做基于 ANGLE 的 <a href="#/engine/angle-graphics-sdk">.NET 图形 SDK</a>，以及用 PyTorch 做<a href="#/graphics/path-tracing-denoising">路径追踪的深度学习降噪</a>。',
   'Software Engineer · C++ Systems, Performance & Tooling': '游戏开发 · C++ 系统、性能与工具',
 
   // Stat strip
@@ -100,10 +98,6 @@ export const zh: Record<string, string> = {
   'Gameplay Development': 'Gameplay 开发',
   'Graphics & Simulation': '图形与仿真',
   'What I do': '方向',
-  'Shipped in Mandate Order': '已在 Mandate Order 上线',
-  'Project overview →': '项目概览 →',
-  'More evidence': '更多项目',
-  'Open project →': '查看项目 →',
   'Behavior trees': '行为树',
 
   // Command palette
@@ -245,8 +239,8 @@ export const zh: Record<string, string> = {
   'Post-process materials': '后处理材质',
   'Production C++ systems, engine subsystems and native graphics SDKs.':
     '线上项目里的 C++ 系统、引擎子系统和原生图形 SDK。',
-  'Crowd navigation, rehab gameplay and prototypes in Unreal Engine 5.':
-    'Unreal Engine 5 里的群体避障、康复训练玩法和几个原型。',
+  'Gameplay systems in a shipped strategy game, crowd navigation, rehab gameplay and prototypes.':
+    '已上线策略游戏里的玩法系统，还有群体避障、康复训练玩法和几个原型。',
   'Rendering, animation and physics built from first principles.':
     '从原理出发实现的渲染、动画和物理。',
   'Large-scale real-time systems in C++: multithreaded simulation, spatial data structures, graph algorithms and engine tooling that hold up at thousands of units.':

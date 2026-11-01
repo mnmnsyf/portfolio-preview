@@ -27,7 +27,7 @@
           </li>
         </ul>
         <div class="hero-actions">
-          <a class="button button-primary" href="#/projects"
+          <a class="button button-primary" href="#/engine"
             >{{ t('Selected work') }} <span aria-hidden="true">→</span></a
           >
           <a class="button" :href="assetUrl(resumeHref)" target="_blank" rel="noopener"
@@ -41,7 +41,7 @@
           t('Move to disturb the field · click to add a site.')
         }}</span>
         {{ t('Voronoi partitions also ran') }}
-        <a href="#/projects/project-mo">{{ t('land ownership in Mandate Order →') }}</a>
+        <a href="#/engine/project-mo">{{ t('land ownership in Mandate Order →') }}</a>
       </p>
     </header>
 
@@ -78,10 +78,7 @@
     </section>
 
     <section class="entry-section" aria-labelledby="work-heading">
-      <div class="entry-label-row">
-        <h2 id="work-heading" class="entry-label">{{ t('Selected work') }}</h2>
-        <a class="entry-more" href="#/projects">{{ t('All projects →') }}</a>
-      </div>
+      <h2 id="work-heading" class="entry-label">{{ t('Selected work') }}</h2>
       <WorkIndex />
     </section>
 
@@ -103,7 +100,7 @@
               )
             }}
           </p>
-          <a class="button" href="#/projects/project-mo"
+          <a class="button" href="#/engine/project-mo"
             >{{ t('Inside the systems') }} <span aria-hidden="true">→</span></a
           >
         </div>
