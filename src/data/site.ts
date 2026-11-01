@@ -81,8 +81,8 @@ export const featuredWork = [
 /** Independent sections in navigation order. `nav` is the short top-bar label. */
 export const sections = [
   { id: 'top', label: 'Entry', nav: 'Entry' },
-  { id: 'engine', label: 'Engine & Systems', nav: 'Engine' },
-  { id: 'gameplay', label: 'Gameplay & Tools', nav: 'Gameplay' },
+  { id: 'engine', label: 'Engine Development', nav: 'Engine' },
+  { id: 'gameplay', label: 'Gameplay Development', nav: 'Gameplay' },
   { id: 'graphics', label: 'Graphics & Simulation', nav: 'Graphics' },
   { id: 'projects', label: 'Projects', nav: 'Projects' },
   { id: 'research', label: 'Research', nav: 'Research' },

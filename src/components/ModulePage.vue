@@ -79,7 +79,6 @@
 import { computed } from 'vue'
 import type { SkillModule } from '@/data/modules'
 import { projectGroups } from '@/data/projects'
-import type { Project } from '@/data/types'
 import { localize, t } from '@/i18n'
 import { splitLead } from '@/projectText'
 import IllustrationFigure from './IllustrationFigure.vue'
@@ -95,10 +94,10 @@ const pick = (indices: number[] | undefined) =>
 
 const systems = computed(() => pick(props.module.systems))
 const briefSystems = computed(() => pick(props.module.briefSystems))
+// Mandate Order is already shown system by system above, so its card would repeat it.
 const projects = computed(() =>
-  props.module.projects
-    .map((id) => allProjects.find((project) => project.id === id))
-    .filter((project): project is Project => !!project)
+  (projectGroups.find((group) => group.id === props.module.projectGroup)?.projects ?? [])
+    .filter((project) => !(systems.value.length && project.id === 'project-mo'))
     .map((project) => localize(project)),
 )
 

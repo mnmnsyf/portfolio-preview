@@ -93,24 +93,18 @@ export const zh: Record<string, string> = {
   'ANGLE Graphics SDK': 'ANGLE 图形 SDK',
 
   // Skill modules
-  'Engine & Systems': '引擎与系统',
-  Engine: '引擎与系统',
-  Gameplay: 'Gameplay 与工具',
+  'Engine Development': '引擎开发',
+  Engine: '引擎开发',
+  Gameplay: 'Gameplay 开发',
   Graphics: '图形与仿真',
-  'Gameplay & Tools': 'Gameplay 与工具',
+  'Gameplay Development': 'Gameplay 开发',
   'Graphics & Simulation': '图形与仿真',
-  'What I do': '能力模块',
+  'What I do': '方向',
   'Shipped in Mandate Order': '已在 Mandate Order 上线',
   'Project overview →': '项目概览 →',
   'More evidence': '更多项目',
   'Open project →': '查看项目 →',
   'Behavior trees': '行为树',
-  'Large-scale real-time systems in C++: multithreaded simulation, spatial data structures and graph algorithms that hold up at thousands of units.':
-    '用 C++ 做大规模实时系统：多线程仿真、空间数据结构和图算法，几千个单位同屏也扛得住。',
-  'Gameplay frameworks and developer tools: data-driven abilities, input and UI layers, code generation and hot reload.':
-    'Gameplay 框架和开发工具：数据驱动的技能系统、输入和 UI 框架、代码生成与热重载。',
-  'Rendering and physics built from first principles: a software rasterizer, post-process shaders, inverse kinematics with skinning, and soft-body simulation with live demos.':
-    '从原理出发做渲染和物理：软光栅渲染器、后处理 shader、带蒙皮的 IK，以及带在线演示的软体仿真。',
 
   // Command palette
   'Command palette': '命令面板',
@@ -248,6 +242,19 @@ export const zh: Record<string, string> = {
   'Data Structures & Algorithms': '数据结构与算法',
   'Performance Optimization': '性能优化',
   'Code Generation': '代码生成',
+  'Post-process materials': '后处理材质',
+  'Production C++ systems, engine subsystems and native graphics SDKs.':
+    '线上项目里的 C++ 系统、引擎子系统和原生图形 SDK。',
+  'Crowd navigation, rehab gameplay and prototypes in Unreal Engine 5.':
+    'Unreal Engine 5 里的群体避障、康复训练玩法和几个原型。',
+  'Rendering, animation and physics built from first principles.':
+    '从原理出发实现的渲染、动画和物理。',
+  'Large-scale real-time systems in C++: multithreaded simulation, spatial data structures, graph algorithms and engine tooling that hold up at thousands of units.':
+    '用 C++ 做大规模实时系统：多线程仿真、空间数据结构、图算法和引擎工具，几千个单位同屏也扛得住。',
+  'Gameplay systems in Unreal Engine 5: data-driven abilities, input and UI frameworks, and AI behavior, shipped in a commercial strategy game.':
+    'Unreal Engine 5 里的玩法系统：数据驱动的技能、输入和 UI 框架、AI 行为，都已经在一款商业策略游戏里上线。',
+  'Rendering and physics built from first principles: a software rasterizer, deep-learning denoising for path tracing, inverse kinematics with skinning, and soft-body simulation with live demos.':
+    '从原理出发写渲染和物理：软光栅、路径追踪的深度学习降噪、带蒙皮的反向动力学，还有可以在线玩的软体仿真。',
   'Hot Reload': '热重载',
   'Editor & Debug Tools': '编辑器与调试工具',
   Benchmarking: '基准测试',
@@ -357,17 +364,6 @@ export const zh: Record<string, string> = {
   'Kinematic trees': '运动学树',
 
   // ── Project groups ───────────────────────────────────────────
-  'Production Work · Digital Sky': '工作项目 · 数字天空',
-  'C++ gameplay and engine systems for Mandate Order, released on Steam Early Access.':
-    '我在 Mandate Order 里负责的 C++ 玩法和引擎系统，游戏已在 Steam 抢先体验上线。',
-  'Engine & Rendering': '引擎与渲染',
-  'Rendering pipelines and engine-level systems.': '渲染管线与引擎层系统。',
-  'Animation & Simulation': '动画与仿真',
-  'Character animation and physical simulation, with the tooling to measure whether they are right.':
-    '角色动画和物理仿真，外加验证效果对不对的工具。',
-  'Production Systems & Gameplay': '系统与玩法',
-  'Navigation, geometry and rendering systems in Unreal Engine 5 projects.':
-    'Unreal Engine 5 项目中的导航、几何与渲染系统。',
 
   // Common project text
   'Code generation': '代码生成',
