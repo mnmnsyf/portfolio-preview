@@ -92,11 +92,8 @@ function focusMain() {
   document.getElementById('main-content')?.focus()
 }
 function scrollRoute() {
-  // Role pages show one project at a time: open at the project index so it stays in view.
-  const { section, target: id } = route.value
-  const target = id
-    ? document.getElementById(activeModule.value ? `${section}-projects` : id)
-    : null
+  const { target: id } = route.value
+  const target = id ? document.getElementById(id) : null
   if (target) {
     // Layout offsets exclude the entrance transform, so deep links do not jump
     // again when the transition finishes.
@@ -137,6 +134,8 @@ function onRouteLinkClick(event: MouseEvent) {
   const href = link?.getAttribute('href')
   if (href?.startsWith('#') && href !== '#main-content' && href === window.location.hash) {
     event.preventDefault()
+    // Role pages rewrite the address while scrolling, so read the route from the link.
+    route.value = resolveRoute(href)
     positionRoute()
   }
 }

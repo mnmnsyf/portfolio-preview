@@ -6,7 +6,6 @@
           href="#/"
           class="brand"
           :aria-label="`${t(site.name)} — ${t('back to introduction')}`"
-          :aria-current="active === 'top' ? 'page' : undefined"
         >
           <span class="brand-name">{{ t(site.name) }}</span>
         </a>
@@ -29,9 +28,6 @@
         <span class="nav-indicator" :style="indicator" aria-hidden="true"></span>
       </nav>
       <div class="topbar-actions">
-        <a class="resume-link" :href="assetUrl(resumeHref)" target="_blank" rel="noopener">{{
-          t('Résumé')
-        }}</a>
         <button
           type="button"
           class="lang-switch"
@@ -83,16 +79,15 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { assetUrl } from '@/assetUrl'
-import { resumeHref, site, sections } from '@/data/site'
+import { site, sections } from '@/data/site'
 import { sectionHref, type SectionId } from '@/navigation'
 import { useTheme } from '@/theme'
 import { locale, t, toggleLocale } from '@/i18n'
 import { telemetry } from '@/viewport'
 
 const props = defineProps<{ active: SectionId }>()
-/** The brand returns to the entry page, so the bar lists only the other sections. */
-const navSections = sections.filter((section) => section.id !== 'top')
+/** Entry stays in the bar as an explicit way home, alongside the brand. */
+const navSections = sections
 const sceneNames = { voronoi: 'voronoi', soft: 'soft body', splat: 'gaussian splat' } as const
 defineEmits<{ 'open-palette': [] }>()
 

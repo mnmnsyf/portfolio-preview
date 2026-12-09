@@ -287,29 +287,43 @@ test('project notes toggle sits beside resources and highlights come from author
   }
 })
 
-test('role pages show one project at a time with clear switching', async () => {
+test('role pages scroll through every project, with the index following along', async () => {
   const countArticles = (page) => [...page.matchAll(/<article id="/g)].length
-  for (const module of skillModules) assert.equal(countArticles(pages.get(module.id)), 1)
+  for (const module of skillModules) {
+    const group = projectGroups.find((g) => g.id === module.projectGroup)
+    assert.equal(
+      countArticles(pages.get(module.id)),
+      group.projects.length,
+      `${module.id} lists all`,
+    )
+  }
   for (const { section, project } of roleProjects) {
     const href = `#/${section}/${project.id}`
     const page = projectPages.get(href)
-    assert.equal(countArticles(page), 1, `${href} renders alone`)
     assert.ok(page.includes(`<article id="${project.id}"`))
     const currentLinks = [...page.matchAll(/<a\b[^>]*\brail-link\b[^>]*aria-current="true"/g)]
     assert.equal(currentLinks.length, 1, `${href} highlights one index entry`)
     assert.ok(currentLinks[0][0].includes(`href="${href}"`))
-    assert.ok(page.includes('aria-label="Next project:'))
-    assert.ok(page.includes('aria-label="Previous project:'))
+    assert.ok(!page.includes('Next project'), `${href} has no next-project pager`)
+    assert.ok(!page.includes('Previous project'), `${href} has no previous-project pager`)
   }
   assert.ok(!html.includes('href="#/projects'), 'no links to the retired Projects page')
 })
 
-test('resume PDF is linked from every page through the build base', async () => {
-  const { resumeHref } = await server.ssrLoadModule('/src/data/site.ts')
-  const expected = `${server.config.base}${resumeHref.slice(1)}`
-  for (const [section, pageHtml] of pages)
-    assert.ok(pageHtml.includes(`href="${expected}"`), `${section} links the resume`)
-  assert.ok(pages.get('top').includes('Résumé (PDF)'))
+test('no page links a resume, since it differs by role', async () => {
+  for (const [section, pageHtml] of pages) {
+    assert.ok(!/Fiona_She_Resume|Résumé/.test(pageHtml), `${section} has no resume link`)
+  }
+})
+
+test('the top bar keeps an Entry link home', async () => {
+  for (const [section, pageHtml] of pages) {
+    const nav = pageHtml.slice(
+      pageHtml.indexOf('class="section-nav"'),
+      pageHtml.indexOf('</nav>', pageHtml.indexOf('class="section-nav"')),
+    )
+    assert.ok(nav.includes('href="#/"') && nav.includes('Entry'), `${section} nav has Entry`)
+  }
 })
 
 test('Chinese version translates the site and presents Fiona as a game developer', async () => {

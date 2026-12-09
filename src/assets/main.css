@@ -161,23 +161,6 @@
   align-items: center;
   gap: 8px;
 }
-.resume-link {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--bg);
-  background: var(--text);
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-.resume-link:hover {
-  color: var(--bg);
-  background: var(--accent);
-  text-decoration: none;
-}
 .lang-switch {
   position: relative;
   display: inline-grid;
@@ -734,8 +717,7 @@
   .section-nav a {
     padding: 8px;
   }
-  .search-trigger kbd,
-  .resume-link {
+  .search-trigger kbd {
     display: none;
   }
   .search-trigger {

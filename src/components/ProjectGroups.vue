@@ -4,17 +4,16 @@
       <p class="rail-count">{{ entries.length }} {{ t('projects') }}</p>
       <div class="rail-group">
         <a
-          v-for="project in group.projects"
-          :key="project.id"
-          :href="`#/${section}/${project.id}`"
+          v-for="entry in entries"
+          :key="entry.project.id"
+          :href="`#/${section}/${entry.project.id}`"
           class="rail-link"
-          :class="{ current: active.project.id === project.id }"
-          :aria-current="active.project.id === project.id ? 'true' : undefined"
+          :class="{ current: current === entry.project.id }"
+          :aria-current="current === entry.project.id ? 'true' : undefined"
         >
-          <span class="rail-title">{{ t(project.title) }}</span>
+          <span class="rail-title">{{ t(entry.project.title) }}</span>
         </a>
       </div>
-      <p class="rail-hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> {{ t('switch project') }}</p>
     </nav>
 
     <div class="project-stage">
@@ -24,103 +23,51 @@
           :key="entry.project.id"
           :href="`#/${section}/${entry.project.id}`"
           class="chip"
-          :class="{ current: active.project.id === entry.project.id }"
-          :aria-current="active.project.id === entry.project.id ? 'true' : undefined"
+          :class="{ current: current === entry.project.id }"
+          :aria-current="current === entry.project.id ? 'true' : undefined"
           >{{ t(entry.project.title) }}</a
         >
       </nav>
 
-      <div class="stage-bar">
-        <div class="stage-nav">
-          <a
-            class="step"
-            :href="`#/${section}/${previous.project.id}`"
-            :aria-label="`${t('Previous project')}: ${t(previous.project.title)}`"
-            >←</a
-          >
-          <span class="step-count tabular"
-            >{{ position + 1 }} <span>/ {{ entries.length }}</span></span
-          >
-          <a
-            class="step"
-            :href="`#/${section}/${next.project.id}`"
-            :aria-label="`${t('Next project')}: ${t(next.project.title)}`"
-            >→</a
-          >
-        </div>
+      <div ref="list" class="project-list">
+        <ProjectEntry
+          v-for="entry in entries"
+          :key="entry.project.id"
+          :project="entry.project"
+          :index="entry.index"
+        />
       </div>
-
-      <Transition :name="direction" mode="out-in">
-        <ProjectEntry :key="active.project.id" :project="active.project" :index="active.index" />
-      </Transition>
-
-      <nav class="pager" :aria-label="t('Adjacent projects')">
-        <a class="pager-card pager-prev" :href="`#/${section}/${previous.project.id}`">
-          <span class="pager-label">{{ t('← Previous') }}</span>
-          <strong>{{ t(previous.project.title) }}</strong>
-        </a>
-        <a class="pager-card pager-next" :href="`#/${section}/${next.project.id}`">
-          <img
-            v-if="thumbnail(next.project)"
-            :key="next.project.id"
-            :src="assetUrl(thumbnail(next.project))"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="pager-copy">
-            <span class="pager-label">{{ t('Next project →') }}</span>
-            <strong>{{ t(next.project.title) }}</strong>
-          </span>
-        </a>
-      </nav>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { assetUrl } from '@/assetUrl'
-import { mandateOrderScreenshots } from '@/data/mandateOrderScreenshots'
-import type { Project, ProjectGroup } from '@/data/types'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { ProjectGroup } from '@/data/types'
 import ProjectEntry from './ProjectEntry.vue'
 import { t } from '@/i18n'
 
 /**
- * One project of a role page at a time. The route target picks it by id; with
- * no target the group's first project is shown. Only the active project's
- * media is ever rendered.
+ * Every project of a role page in one continuous scroll. The index follows
+ * the project being read, and the address bar keeps that project's link so
+ * it can be shared, without adding history entries.
  */
 const props = defineProps<{ group: ProjectGroup; section: string; target?: string | null }>()
 
 const entries = props.group.projects.map((project, i) => ({ project, index: i + 1 }))
-
-const position = computed(() => {
-  const target = props.target
-  return Math.max(
-    entries.findIndex((entry) => entry.project.id === target),
-    0,
-  )
-})
-const active = computed(() => entries[position.value]!)
-const previous = computed(() => entries[(position.value - 1 + entries.length) % entries.length]!)
-const next = computed(() => entries[(position.value + 1) % entries.length]!)
-
-function thumbnail(project: Project): string | undefined {
-  if (project.id === 'project-mo') return mandateOrderScreenshots[0]?.src
-  const media = project.media?.[0]
-  return media?.kind === 'video' ? media.poster : media?.src
-}
-
-/** Slide direction follows reading order, including the wrap-around. */
-const direction = ref('project-next')
-watch(position, (now, before) => {
-  const forward = (now - before + entries.length) % entries.length
-  direction.value = forward <= entries.length / 2 ? 'project-next' : 'project-prev'
-  void nextTick(centerChip)
-})
+const current = ref(
+  entries.find((entry) => entry.project.id === props.target)?.project.id ?? entries[0]!.project.id,
+)
+watch(
+  () => props.target,
+  (id) => {
+    if (id && entries.some((entry) => entry.project.id === id)) current.value = id
+  },
+)
+watch(current, () => void nextTick(centerChip))
 
 const chips = ref<HTMLElement | null>(null)
+const list = ref<HTMLElement | null>(null)
 function centerChip() {
   const strip = chips.value
   const chip = strip?.querySelector<HTMLElement>('.chip.current')
@@ -131,27 +78,40 @@ function centerChip() {
   })
 }
 
-function onKey(event: KeyboardEvent) {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-    return
-  const el = event.target as HTMLElement | null
-  // Leave arrow keys to fields, sliders, carousels and media controls.
-  if (el?.closest('input, textarea, select, video, [role="region"], [contenteditable="true"]'))
-    return
-  if (event.key === 'ArrowRight')
-    window.location.hash = `#/${props.section}/${next.value.project.id}`
-  else if (event.key === 'ArrowLeft')
-    window.location.hash = `#/${props.section}/${previous.value.project.id}`
+/** The project whose top has most recently passed the reading line is the current one. */
+function spy() {
+  const articles = list.value?.querySelectorAll<HTMLElement>(':scope > article')
+  if (!articles?.length) return
+  const line = window.innerHeight * 0.35
+  let id = articles[0]!.id
+  for (const article of articles) if (article.getBoundingClientRect().top <= line) id = article.id
+  if (id === current.value) return
+  current.value = id
+  const hash = `#/${props.section}/${id}`
+  if (window.location.hash !== hash) history.replaceState(history.state, '', hash)
+}
+let frame = 0
+function onScroll() {
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(spy)
 }
 
 onMounted(() => {
-  window.addEventListener('keydown', onKey)
+  window.addEventListener('scroll', onScroll, { passive: true })
   centerChip()
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  cancelAnimationFrame(frame)
+})
 </script>
 
 <style scoped>
+.project-list {
+  display: grid;
+  gap: 120px;
+}
+
 .projects-layout {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
@@ -204,174 +164,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   color: var(--bg);
   background: var(--text);
 }
-.rail-link.current .rail-hint {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--text-sm);
-  color: var(--text-faint);
-}
-
-/* Stage header */
-.stage-bar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 24px;
-  padding-bottom: 18px;
-  margin-bottom: 40px;
-  border-bottom: 1px solid var(--rule);
-}
-.stage-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
-}
-.step {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 50%;
-  color: var(--text);
-  transition:
-    background-color 180ms,
-    color 180ms,
-    border-color 180ms;
-}
-.step:hover {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-  text-decoration: none;
-}
-.step-count {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  min-width: 52px;
-  text-align: center;
-}
-.step-count span {
-  color: var(--text-faint);
-}
-
 /* Compact index for narrow screens */
 .project-chips {
   display: none;
 }
 
-/* Project switch */
-.project-next-enter-active,
-.project-prev-enter-active {
-  transition:
-    opacity 240ms var(--ease-out),
-    transform 240ms var(--ease-out);
-}
-.project-next-leave-active,
-.project-prev-leave-active {
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
-}
-.project-next-enter-from {
-  opacity: 0;
-  transform: translateX(28px);
-}
-.project-next-leave-to {
-  opacity: 0;
-  transform: translateX(-12px);
-}
-.project-prev-enter-from {
-  opacity: 0;
-  transform: translateX(-28px);
-}
-.project-prev-leave-to {
-  opacity: 0;
-  transform: translateX(12px);
-}
-
-/* Pager */
-.pager {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 14px;
-  margin-top: 88px;
-}
-.pager-card {
-  display: grid;
-  align-content: end;
-  gap: 4px;
-  min-height: 150px;
-  padding: 20px 22px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  color: var(--text);
-  background: var(--bg-raised);
-  transition:
-    border-color 240ms,
-    transform 240ms var(--ease-out);
-}
-.pager-card:hover {
-  text-decoration: none;
-  color: var(--text);
-  border-color: var(--text);
-  transform: translateY(-3px);
-}
-.pager-next {
-  position: relative;
-  overflow: hidden;
-  min-height: 220px;
-  padding: 0;
-}
-.pager-next img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.04);
-  transition: transform 240ms var(--ease-out);
-}
-.pager-next:hover img {
-  transform: scale(1);
-}
-.pager-next::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, #000000e0 12%, #00000066 55%, #0000001f 90%);
-}
-.pager-copy {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 4px;
-  align-self: end;
-  padding: 22px 24px;
-  color: #fff;
-}
-.pager-label {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  color: var(--text-faint);
-}
-.pager-card strong {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--text-heading);
-  line-height: 1.1;
-}
-.pager-next strong {
-  font-size: 38px;
-}
-.pager-next .pager-label {
-  color: #ffffffb3;
-}
-
 @media (max-width: 1100px) {
+  /* Deep links land below the sticky project chips as well as the top bar. */
+  .project-list > :deep(article) {
+    scroll-margin-top: calc(var(--header-h) + 72px);
+  }
   .projects-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -415,26 +217,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     background: var(--text);
     border-color: var(--text);
     color: var(--bg);
-  }
-}
-@media (max-width: 640px) {
-  .stage-bar {
-    align-items: flex-start;
-    margin-bottom: 28px;
-  }
-  .pager {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 64px;
-  }
-  .pager-prev {
-    min-height: 0;
-    order: 2;
-  }
-  .pager-next {
-    min-height: 190px;
-  }
-  .pager-next strong {
-    font-size: var(--text-heading);
   }
 }
 </style>
