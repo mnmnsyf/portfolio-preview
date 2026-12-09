@@ -34,13 +34,13 @@ const items = computed(() => localize(news))
   border-top-color: var(--text);
 }
 .date {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   padding-top: 5px;
 }
 .body p {
-  font-size: 19px;
+  font-size: var(--text-body);
   line-height: 1.6;
   max-width: 62ch;
 }
@@ -54,7 +54,7 @@ const items = computed(() => localize(news))
     padding: 22px 0;
   }
   .body p {
-    font-size: 17px;
+    font-size: var(--text-body);
   }
 }
 </style>

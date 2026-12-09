@@ -2,7 +2,6 @@
   <article :id="p.id" class="project">
     <header class="p-head">
       <p class="p-meta">
-        <span v-if="index" class="p-index">{{ pad(index) }}</span>
         <span v-if="p.period">{{ p.period }}</span>
         <span v-if="p.role">{{ p.role }}</span>
         <span v-if="demo" class="live-badge">{{ t('Live demo') }}</span>
@@ -70,9 +69,8 @@
           {{ t(p.modules?.length ? 'Systems I owned' : 'What I built') }}
         </h4>
         <ol>
-          <li v-for="(item, i) in highlights" :key="item.target">
+          <li v-for="item in highlights" :key="item.target">
             <button type="button" class="highlight" @click="openAt(item.target)">
-              <span class="h-num">{{ pad(i + 1) }}</span>
               <span class="h-body">
                 <strong>{{ item.title }}</strong>
                 <span v-if="item.tags?.length" class="h-tags">
@@ -123,7 +121,6 @@
             tabindex="-1"
           >
             <div class="module-head">
-              <span class="h-num">{{ pad(i + 1) }}</span>
               <h4>{{ module.title }}</h4>
               <p v-if="highlights[i]?.tags?.length" class="h-tags module-tags">
                 <span v-for="tag in highlights[i]!.tags" :key="tag">{{ tag }}</span>
@@ -196,8 +193,6 @@ const figures = computed(() =>
 // Notes start expanded so the full technical write-up is visible; the toggle collapses them.
 const open = ref(true)
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 function scrollToElement(el: HTMLElement) {
   const header =
     Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) ||
@@ -236,58 +231,42 @@ function close() {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 18px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   margin-bottom: 16px;
 }
-.p-index {
-  color: var(--accent);
-}
 .live-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
   color: var(--accent);
-  background: var(--accent-soft);
-}
-.live-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
+  font-weight: 500;
 }
 .p-title {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(38px, 4.4vw, 60px);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
   max-width: 20ch;
 }
 .p-summary {
   margin-top: 20px;
   max-width: 62ch;
-  font-size: 18px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--text-muted);
 }
 .p-stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 22px;
-}
-.p-stack li {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 3px 10px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
+  gap: 2px 0;
+  margin-top: 18px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
+}
+.p-stack li + li::before {
+  content: '·';
+  margin: 0 0.6em;
+  color: var(--accent);
 }
 
 /* Action row: resources and the notes toggle share one line. */
@@ -310,14 +289,14 @@ function close() {
   padding: 0 16px;
   border: 1px solid var(--rule-strong);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text);
   background: var(--bg);
   transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    color 0.2s;
+    border-color 180ms,
+    background-color 180ms,
+    color 180ms;
 }
 .p-actions .link-row > a span {
   color: var(--accent);
@@ -349,7 +328,7 @@ function close() {
   width: 10px;
   height: 1.5px;
   background: currentColor;
-  transition: transform 0.35s var(--ease-out);
+  transition: transform 240ms var(--ease-out);
 }
 .toggle-icon::after {
   transform: rotate(90deg);
@@ -394,11 +373,9 @@ function close() {
   padding-left: 28px;
 }
 .spec-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-faint);
   margin-bottom: 14px;
 }
@@ -409,16 +386,17 @@ function close() {
 .p-results li {
   display: grid;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--text-muted);
 }
 .figure {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 54px;
+  font-weight: 600;
+  font-size: clamp(2.25rem, 3.6vw, 3rem);
+  font-variant-numeric: tabular-nums;
   line-height: 0.9;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
   color: var(--accent);
 }
 .p-highlights ol {
@@ -435,27 +413,23 @@ function close() {
 .highlight {
   width: 100%;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 16px;
+  grid-template-columns: minmax(0, 1fr) 16px;
   gap: 12px;
   padding: 16px 0;
   text-align: left;
-  transition: padding 0.3s var(--ease-out);
 }
-.highlight:hover {
-  padding-left: 6px;
+.h-body {
+  transition: transform 180ms var(--ease-out);
 }
-.h-num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--accent);
-  padding-top: 4px;
+.highlight:hover .h-body {
+  transform: translateX(6px);
 }
 .h-body {
   display: grid;
   gap: 4px;
 }
 .h-body strong {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 500;
   line-height: 1.45;
   color: var(--text);
@@ -463,24 +437,21 @@ function close() {
 .h-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 4px;
-}
-.h-tags span {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.4;
-  padding: 2px 8px;
-  border-radius: 999px;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--text-muted);
-  background: var(--bg-inset);
+}
+.h-tags span + span::before {
+  content: '·';
+  margin: 0 0.5em;
+  color: var(--accent);
 }
 .module-tags {
-  grid-column: 2;
   margin: 2px 0 0;
 }
 .h-text {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--text-muted);
   display: -webkit-box;
@@ -493,8 +464,8 @@ function close() {
   opacity: 0;
   transform: translateY(-4px);
   transition:
-    opacity 0.25s,
-    transform 0.3s var(--ease-out);
+    opacity 240ms,
+    transform 240ms var(--ease-out);
 }
 .highlight:hover .h-go,
 .highlight:focus-visible .h-go {
@@ -507,7 +478,7 @@ function close() {
 .p-notes {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.55s var(--ease-out);
+  transition: grid-template-rows 240ms var(--ease-out);
 }
 .p-notes.open {
   grid-template-rows: 1fr;
@@ -525,8 +496,8 @@ function close() {
   opacity: 0;
   transform: translateY(-8px);
   transition:
-    opacity 0.35s ease,
-    transform 0.45s var(--ease-out);
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
 }
 .p-notes.open .p-notes-inner {
   opacity: 1;
@@ -542,7 +513,7 @@ function close() {
   outline: none;
 }
 .notes-prose {
-  font-size: 15.5px;
+  font-size: var(--text-body);
   color: var(--text-muted);
   max-width: 72ch;
 }
@@ -562,15 +533,15 @@ function close() {
 }
 .module-head {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
   margin-bottom: 16px;
 }
 .module-head h4 {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 30px;
+  font-weight: 600;
+  font-size: var(--text-heading);
   line-height: 1.1;
 }
 .module-grid {
@@ -589,7 +560,7 @@ function close() {
 }
 .project-note {
   margin-top: 28px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-style: italic;
   color: var(--text-faint);
 }
@@ -597,8 +568,8 @@ function close() {
   display: inline-flex;
   gap: 8px;
   margin-top: 28px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .notes-close:hover {
@@ -629,16 +600,13 @@ function close() {
 }
 @media (max-width: 640px) {
   .p-summary {
-    font-size: 16.5px;
-  }
-  .figure {
-    font-size: 44px;
+    font-size: var(--text-body);
   }
   .p-notes-inner {
     padding: 24px 18px 20px;
   }
   .module-head h4 {
-    font-size: 25px;
+    font-size: var(--text-heading);
   }
 }
 @media print {

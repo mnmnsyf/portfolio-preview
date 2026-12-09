@@ -1,5 +1,5 @@
 <template>
-  <header class="topbar">
+  <header class="topbar" :class="{ flush }">
     <div class="topbar-inner">
       <a href="#/" class="brand" :aria-label="`${t(site.name)} — ${t('back to introduction')}`">
         <img class="brand-portrait" :src="assetUrl(site.photo.src)" alt="" width="28" height="28" />
@@ -14,8 +14,7 @@
           :class="{ active: active === section.id }"
           :aria-current="active === section.id ? 'page' : undefined"
         >
-          <span class="nav-number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span
-          >{{ t(section.nav) }}
+          {{ t(section.nav) }}
         </a>
         <span class="nav-indicator" :style="indicator" aria-hidden="true"></span>
       </nav>
@@ -46,7 +45,6 @@
             <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4" />
             <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" />
           </svg>
-          <span class="search-label">{{ t('Jump to') }}</span>
           <kbd>{{ shortcut }}</kbd>
         </button>
         <button
@@ -70,12 +68,11 @@
         </button>
       </div>
     </div>
-    <span class="scroll-progress" aria-hidden="true"></span>
   </header>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { assetUrl } from '@/assetUrl'
 import { resumeHref, site, sections } from '@/data/site'
 import { sectionHref, type SectionId } from '@/navigation'
@@ -90,16 +87,20 @@ const nav = ref<HTMLElement | null>(null)
 const links = ref<(HTMLElement | null)[]>([])
 const indicator = ref<Record<string, string>>({ opacity: '0' })
 const shortcut = ref('Ctrl K')
+/** Flush with the hero canvas until the page scrolls. */
+const scrolled = ref(false)
+const flush = computed(() => props.active === 'top' && !scrolled.value)
+const onScroll = () => (scrolled.value = window.scrollY > 24)
 
 /** A single underline slides between links instead of each link owning one. */
 function placeIndicator() {
   const index = sections.findIndex((section) => section.id === props.active)
   const link = links.value[index]
   if (!link) return
+  const pad = Number.parseFloat(getComputedStyle(link).paddingLeft) || 0
   indicator.value = {
     opacity: '1',
-    transform: `translateX(${link.offsetLeft}px)`,
-    width: `${link.offsetWidth}px`,
+    transform: `translateX(${link.offsetLeft + pad}px) scaleX(${Math.max(link.offsetWidth - 2 * pad, 1)})`,
   }
   link.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
 }
@@ -116,10 +117,15 @@ watch(
 )
 onMounted(() => {
   if (/Mac|iPhone|iPad/.test(navigator.platform)) shortcut.value = '⌘K'
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
   resizeObserver = new ResizeObserver(placeIndicator)
   if (nav.value) resizeObserver.observe(nav.value)
   void document.fonts?.ready.then(placeIndicator)
   placeIndicator()
 })
-onBeforeUnmount(() => resizeObserver?.disconnect())
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('scroll', onScroll)
+})
 </script>

@@ -1,6 +1,6 @@
 <template>
   <div ref="root" class="work-index" @pointermove="onMove" @pointerleave="onLeave">
-    <ol class="work-rows">
+    <ul class="work-rows">
       <li v-for="(item, index) in items" :key="item.href">
         <a
           :href="item.href"
@@ -10,14 +10,14 @@
           @focus="hovered = index"
           @blur="hovered = -1"
         >
-          <span class="work-number">{{ String(index + 1).padStart(2, '0') }}</span>
           <span class="work-title">{{ t(item.title) }}</span>
+          <span class="work-summary">{{ t(item.summary) }}</span>
           <span class="work-kind">{{ t(item.kind) }}</span>
-          <span class="work-year">{{ item.year }}</span>
+          <span class="work-year tabular">{{ item.year }}</span>
           <span class="work-arrow" aria-hidden="true">→</span>
         </a>
       </li>
-    </ol>
+    </ul>
     <div
       class="work-preview"
       :class="{ show: hovered >= 0 && pointerFine }"
@@ -44,13 +44,23 @@ import { t } from '@/i18n'
 const items = [
   {
     title: 'Mandate Order',
+    summary: 'Routing for 2,000+ agents, KD-tree connectivity, skill and input systems',
     kind: 'Shipped · UE5 · C++',
     year: '2023–25',
     href: '#/engine/project-mo',
     image: '/project-mo-siege.png',
   },
   {
+    title: 'CesiumJS Gaussian Splats',
+    summary: 'Progressive accumulation that brings stochastic splats to sorted quality',
+    kind: 'Open source · WebGL 2 / GLSL',
+    year: '2026',
+    href: '#/graphics/cesium-stochastic-splats',
+    image: '/cesium-splats-zoom.jpg',
+  },
+  {
     title: 'ArticulateArena',
+    summary: 'Evaluating articulated objects by the motions their joints induce',
     kind: 'Research · co-first author',
     year: '2026',
     href: '#/research/articulatearena',
@@ -58,6 +68,7 @@ const items = [
   },
   {
     title: 'ANGLE Graphics SDK',
+    summary: 'Native C++ EGL bridge to managed OpenGL ES APIs for .NET',
     kind: 'C++ / C# · EGL · GLES',
     year: '2026',
     href: '#/engine/angle-graphics-sdk',
@@ -65,6 +76,7 @@ const items = [
   },
   {
     title: 'Path Tracing Denoising',
+    summary: 'UE5 training data and a PyTorch denoiser for low-sample path tracing',
     kind: 'UE5 · PyTorch · ongoing',
     year: '2026',
     href: '#/graphics/path-tracing-denoising',
@@ -72,6 +84,7 @@ const items = [
   },
   {
     title: 'Mass-Spring Soft Body',
+    summary: 'Spring lattice with constraint-based collisions, Euler and RK4',
     kind: 'Simulation · live demo',
     year: '2026',
     href: '#/graphics/jello-simulation',
@@ -79,6 +92,7 @@ const items = [
   },
   {
     title: 'Inverse Kinematics & Skinning',
+    summary: 'Jacobian IK through automatic differentiation, with mesh skinning',
     kind: 'Animation · live demo',
     year: '2026',
     href: '#/graphics/ik-skinning',
@@ -146,54 +160,58 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   position: relative;
 }
 .work-rows {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--text);
 }
 .work-row {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 220px) 72px 24px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 0.8fr) 64px 20px;
   align-items: baseline;
-  gap: 16px;
-  padding: 22px 0;
+  gap: 24px;
+  padding: 26px 0;
   border-bottom: 1px solid var(--rule);
   color: var(--text);
-  transition:
-    opacity 0.35s ease,
-    padding 0.35s var(--ease-out);
+  transition: opacity 180ms var(--ease-out);
 }
 .work-row:hover,
 .work-row:focus-visible {
   text-decoration: none;
   color: var(--text);
-  padding-left: 12px;
 }
 .work-row.dim {
-  opacity: 0.35;
-}
-.work-number,
-.work-kind,
-.work-year {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-faint);
-  letter-spacing: 0.02em;
+  opacity: 0.38;
 }
 .work-title {
   font-family: var(--font-display);
-  font-size: clamp(30px, 3.4vw, 46px);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: var(--text-heading);
+  line-height: 1.15;
+  letter-spacing: var(--heading-tracking);
+  transition: transform 200ms var(--ease-out);
+}
+.work-row:hover .work-title,
+.work-row:focus-visible .work-title {
+  transform: translateX(8px);
+}
+.work-summary {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.work-kind,
+.work-year {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
 }
 .work-year {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 .work-arrow {
   color: var(--accent);
   transform: translateX(-8px);
   opacity: 0;
   transition:
-    transform 0.35s var(--ease-out),
-    opacity 0.35s;
+    transform 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
 }
 .work-row:hover .work-arrow,
 .work-row:focus-visible .work-arrow {
@@ -204,21 +222,21 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   position: absolute;
   left: 0;
   top: 0;
-  width: 300px;
+  width: 320px;
   aspect-ratio: 16 / 10;
-  margin: -100px 0 0 40px;
+  margin: -110px 0 0 40px;
   pointer-events: none;
   z-index: 3;
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--bg-inset);
-  box-shadow: 0 24px 60px -18px #00000059;
-  clip-path: inset(50% 50% 50% 50% round 6px);
-  transition: clip-path 0.45s var(--ease-in-out);
+  box-shadow: 0 24px 60px -18px #0d101766;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
   will-change: transform;
 }
 .work-preview.show {
-  clip-path: inset(0 0 0 0 round 6px);
+  opacity: 1;
 }
 .work-preview img {
   position: absolute;
@@ -227,10 +245,10 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transform: scale(1.12);
+  transform: scale(1.06);
   transition:
-    opacity 0.35s ease,
-    transform 0.6s var(--ease-out);
+    opacity 180ms var(--ease-out),
+    transform 240ms var(--ease-out);
 }
 .work-preview img.diagram {
   object-fit: contain;
@@ -241,15 +259,24 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   opacity: 1;
   transform: none;
 }
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .work-row {
-    grid-template-columns: 30px minmax(0, 1fr) 18px;
-    gap: 4px 10px;
-    padding: 18px 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 64px 20px;
   }
   .work-kind {
-    grid-column: 2;
-    grid-row: 2;
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .work-row {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    gap: 6px 12px;
+    padding: 20px 0;
+  }
+  .work-summary,
+  .work-kind {
+    display: block;
+    grid-column: 1;
   }
   .work-year {
     display: none;
@@ -257,7 +284,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   .work-arrow {
     opacity: 1;
     transform: none;
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
   }
   .work-preview {

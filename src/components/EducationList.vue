@@ -56,8 +56,8 @@ const items = computed(() => localize(education))
   display: grid;
   align-content: start;
   gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .period {
@@ -65,8 +65,8 @@ const items = computed(() => localize(education))
 }
 .school {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 32px;
+  font-weight: 600;
+  font-size: var(--text-heading);
   line-height: 1.15;
 }
 .school a {
@@ -87,10 +87,8 @@ const items = computed(() => localize(education))
   gap: 14px 20px;
 }
 dt {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   padding-top: 5px;
 }
@@ -100,7 +98,7 @@ dd {
   gap: 6px;
 }
 .chip {
-  font-size: 13px;
+  font-size: var(--text-sm);
   padding: 3px 10px;
   border: 1px solid var(--rule-strong);
   border-radius: 999px;
@@ -117,7 +115,7 @@ dd {
     gap: 14px;
   }
   .school {
-    font-size: 27px;
+    font-size: var(--text-heading);
   }
   .details {
     grid-template-columns: 1fr;

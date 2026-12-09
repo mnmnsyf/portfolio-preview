@@ -4,9 +4,12 @@
 
     <section class="block" :aria-labelledby="`${module.id}-skills`">
       <h2 :id="`${module.id}-skills`" class="block-label">{{ t('Skills') }}</h2>
-      <ul class="skill-chips">
-        <li v-for="skill in module.skills" :key="skill">{{ t(skill) }}</li>
-      </ul>
+      <p class="skill-line">
+        <template v-for="(skill, i) in module.skills" :key="skill"
+          ><span v-if="i" class="sep" aria-hidden="true"> · </span
+          ><span class="skill">{{ t(skill) }}</span></template
+        >
+      </p>
     </section>
 
     <section class="block" :aria-labelledby="`${module.id}-projects`">
@@ -30,34 +33,33 @@ const group = computed(() => projectGroups.find((g) => g.id === props.module.pro
 
 <style scoped>
 .claim {
-  max-width: 34ch;
+  max-width: 40ch;
   font-family: var(--font-display);
-  font-size: clamp(26px, 3vw, 38px);
-  line-height: 1.25;
+  font-weight: 500;
+  font-size: var(--text-heading);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text);
 }
 .block {
   margin-top: 56px;
 }
 .block-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin-bottom: 20px;
+  font-size: var(--text-heading);
+  margin-bottom: 16px;
   scroll-margin-top: calc(var(--header-h) + 24px);
 }
-.skill-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.skill-line {
+  max-width: 65ch;
+  font-size: var(--text-body);
+  line-height: 1.8;
+  color: var(--text-muted);
 }
-.skill-chips li {
-  padding: 6px 14px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
-  font-size: 14px;
+.skill {
+  white-space: nowrap;
+}
+.sep {
+  color: var(--accent);
 }
 @media (max-width: 860px) {
   .block {

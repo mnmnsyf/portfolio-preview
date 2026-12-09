@@ -1,81 +1,106 @@
 /*
- * Design tokens. Light is the authored default; dark follows the system unless
- * the visitor picks a theme, which is stored as `data-theme` on <html>.
- * Canvas demos read the --gl-* tokens, so keep those as plain hex.
+ * Design tokens. Light ("architectural cool grey") is the authored default;
+ * dark ("optical darkroom") follows the system unless the visitor picks a
+ * theme, which is stored as `data-theme` on <html>.
+ * Canvas demos read the --gl-* tokens, so keep colours as plain hex.
  */
 :root {
-  --bg: #f3f2ee;
-  --bg-raised: #fbfaf7;
-  --bg-inset: #e9e7e1;
-  --text: #151513;
-  --text-muted: #5d5b55;
-  --text-faint: #6f6c65;
-  --rule: #dad7cf;
-  --rule-strong: #b9b5ab;
-  --accent: #2a4fe0;
-  --accent-hover: #1d3bb8;
-  --accent-soft: #2a4fe01a;
-  --ok: #3f7a4a;
+  --bg: #f4f5f7;
+  --bg-inset: #eaecef;
+  --bg-raised: #ffffff;
+  --text: #0d1017;
+  --text-muted: #525a69;
+  --text-faint: #5f6776;
+  --rule: #d9dce2;
+  --rule-strong: #b6bcc6;
+  --accent: #1a4bff;
+  --accent-hover: #0f37d6;
+  --accent-soft: #1a4bff14;
+  --on-accent: #ffffff;
+  --ok: #2f7a4a;
+  --scrim: #0d101733;
+  --palette-bg: #ffffff;
 
-  --gl-bg: #f3f2ee;
-  --gl-ink: #151513;
-  --gl-line: #bdb9ae;
-  --gl-accent: #2a4fe0;
+  --gl-bg: #f4f5f7;
+  --gl-ink: #0d1017;
+  --gl-line: #1a4bff;
+  --gl-accent: #1a4bff;
+  --gl-line-alpha: 0.22;
+  --gl-line-alpha-hover: 0.52;
 
-  /* Chinese glyphs fall through the Latin faces to the system CJK fonts. */
-  --font-cjk: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC';
-  --font: 'Geist', 'Segoe UI', var(--font-cjk), system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, var(--font-cjk), monospace;
-  --font-display:
-    'Instrument Serif', 'Times New Roman', Georgia, 'Songti SC', 'Noto Serif SC', 'SimSun', serif;
+  --font-display: 'Space Grotesk', 'Noto Sans SC', -apple-system, sans-serif;
+  --font-body: 'Geist', 'Noto Sans SC', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font: var(--font-body);
+  --display-tracking: -0.045em;
+  --heading-tracking: -0.03em;
+  --text-heading: clamp(1.5rem, 2.2vw, 1.875rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  /* Display sizes for page titles, project titles and headline figures only. */
+  --text-title: clamp(2.5rem, 5.4vw, 4.25rem);
+  --text-figure: clamp(2.5rem, 4.6vw, 3.75rem);
 
   --page: 1280px;
   --gutter: 40px;
   --header-h: 64px;
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur: 200ms;
+  --dur-slow: 240ms;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0b0b0a;
-    --bg-raised: #131311;
-    --bg-inset: #1a1a17;
-    --text: #edece6;
-    --text-muted: #a3a097;
-    --text-faint: #8a877e;
-    --rule: #262521;
-    --rule-strong: #3d3b35;
-    --accent: #7d9bff;
-    --accent-hover: #a3b9ff;
-    --accent-soft: #7d9bff1f;
-    --ok: #7fbf7f;
-    --gl-bg: #0b0b0a;
-    --gl-ink: #edece6;
-    --gl-line: #34322c;
-    --gl-accent: #7d9bff;
+    --bg: #090b10;
+    --bg-inset: #12161f;
+    --bg-raised: #171c28;
+    --text: #f2f4f8;
+    --text-muted: #9aa3b5;
+    --text-faint: #8a93a6;
+    --rule: #1f2532;
+    --rule-strong: #343c4e;
+    --accent: #5c85ff;
+    --accent-hover: #8aa7ff;
+    --accent-soft: #5c85ff1f;
+    --on-accent: #090b10;
+    --ok: #6fcf8f;
+    --scrim: #000000b3;
+    --palette-bg: rgba(14, 18, 26, 0.96);
+    --gl-bg: #090b10;
+    --gl-ink: #f2f4f8;
+    --gl-line: #5c85ff;
+    --gl-accent: #5c85ff;
+    --gl-line-alpha: 0.26;
+    --gl-line-alpha-hover: 0.62;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #0b0b0a;
-  --bg-raised: #131311;
-  --bg-inset: #1a1a17;
-  --text: #edece6;
-  --text-muted: #a3a097;
-  --text-faint: #8a877e;
-  --rule: #262521;
-  --rule-strong: #3d3b35;
-  --accent: #7d9bff;
-  --accent-hover: #a3b9ff;
-  --accent-soft: #7d9bff1f;
-  --ok: #7fbf7f;
-  --gl-bg: #0b0b0a;
-  --gl-ink: #edece6;
-  --gl-line: #34322c;
-  --gl-accent: #7d9bff;
+  --bg: #090b10;
+  --bg-inset: #12161f;
+  --bg-raised: #171c28;
+  --text: #f2f4f8;
+  --text-muted: #9aa3b5;
+  --text-faint: #8a93a6;
+  --rule: #1f2532;
+  --rule-strong: #343c4e;
+  --accent: #5c85ff;
+  --accent-hover: #8aa7ff;
+  --accent-soft: #5c85ff1f;
+  --on-accent: #090b10;
+  --ok: #6fcf8f;
+  --scrim: #000000b3;
+  --palette-bg: rgba(14, 18, 26, 0.96);
+  --gl-bg: #090b10;
+  --gl-ink: #f2f4f8;
+  --gl-line: #5c85ff;
+  --gl-accent: #5c85ff;
+  --gl-line-alpha: 0.26;
+  --gl-line-alpha-hover: 0.62;
   color-scheme: dark;
 }
 
@@ -94,23 +119,21 @@ body {
   min-height: 100vh;
   color: var(--text);
   background: var(--bg);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.7;
-  font-feature-settings: 'ss01', 'cv11';
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
 }
 h1,
 h2,
 h3,
 h4 {
   color: var(--text);
-  font-weight: 500;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.15;
   text-wrap: balance;
 }
 p {
@@ -154,8 +177,8 @@ button {
   padding: 0;
 }
 kbd {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   padding: 1px 5px;
   border: 1px solid var(--rule-strong);
   border-radius: 4px;
@@ -193,13 +216,22 @@ kbd {
   font-style: normal;
 }
 
+/* Figures line up in columns wherever they appear. */
+time,
+table,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Large Chinese headlines break only at punctuation, never inside a word. */
-:root:lang(zh-CN) :is(.hero-role, .footer-line) {
+:root:lang(zh-CN) :is(.hero-title, .hero-role, .footer-line) {
   word-break: keep-all;
 }
 
 /* CJK glyphs sit taller than Latin ones; the tight Latin display leading clips them. */
 :root:lang(zh-CN) .hero-title {
+  /* Chinese phrases do not break inside words, so the headline needs a smaller floor. */
+  font-size: clamp(2.25rem, 7.4vw, 6.4rem);
   line-height: 1.12;
   letter-spacing: 0;
 }

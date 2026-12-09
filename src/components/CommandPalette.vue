@@ -103,11 +103,11 @@ const uniqueProjects = [
 ]
 
 const commands = computed<Command[]>(() => [
-  ...sections.map((section, index) => ({
+  ...sections.map((section) => ({
     key: `section-${section.id}`,
     group: 'Sections',
     title: t(section.label),
-    meta: String(index + 1).padStart(2, '0'),
+    meta: '',
     run: () => go(sectionHref(section.id)),
   })),
   ...uniqueProjects.map((project) => ({
@@ -267,23 +267,25 @@ onBeforeUnmount(() => {
   justify-items: center;
   align-items: start;
   padding: 14vh 16px 16px;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  backdrop-filter: blur(6px);
-  animation: fade 0.18s ease;
+  /* A dark scrim in both themes so page headlines never read through the panel. */
+  background: var(--scrim);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fade var(--dur) var(--ease-out);
 }
 .palette {
   width: min(620px, 100%);
   max-height: 70vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-raised);
+  background: var(--palette-bg);
   border: 1px solid var(--rule-strong);
   border-radius: 14px;
   box-shadow:
     0 30px 80px -20px #0000004d,
     0 0 0 1px #ffffff08 inset;
   overflow: hidden;
-  animation: rise 0.24s var(--ease-out);
+  animation: rise var(--dur-slow) var(--ease-out);
 }
 @keyframes fade {
   from {
@@ -317,7 +319,7 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 .palette-search input::placeholder {
   color: var(--text-faint);
@@ -329,10 +331,8 @@ onBeforeUnmount(() => {
 }
 .palette-group {
   padding: 10px 10px 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .palette-item {
@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
   padding: 9px 10px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .palette-item.active {
   background: var(--bg-inset);
@@ -359,8 +359,8 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 .palette-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   max-width: 220px;
   overflow: hidden;
@@ -377,14 +377,14 @@ onBeforeUnmount(() => {
 .palette-empty {
   padding: 24px 12px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .palette-foot {
   display: flex;
   gap: 18px;
   padding: 9px 16px;
   border-top: 1px solid var(--rule);
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .palette-foot span {
@@ -394,8 +394,8 @@ onBeforeUnmount(() => {
 }
 .palette-foot span:last-child {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
 }
 @media (max-width: 560px) {
   .palette-meta {

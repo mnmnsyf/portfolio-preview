@@ -20,7 +20,6 @@ export const zh: Record<string, string> = {
   Résumé: '简历',
   'Résumé (PDF)': '简历',
   'Fiona She': '佘泳霏',
-  'Jump to': '快速跳转',
   'Open command palette': '打开命令面板',
   'Switch to light theme': '切换到浅色主题',
   'Switch to dark theme': '切换到深色主题',
@@ -34,7 +33,6 @@ export const zh: Record<string, string> = {
   Email: '邮箱',
 
   // Entry page
-  'Welcome to my personal website.': '欢迎来到我的个人主页。',
   Now: '现在',
   'Research · UCLA AIVC Lab': '科研 · UCLA AIVC 实验室',
   Study: '学业',
@@ -44,20 +42,15 @@ export const zh: Record<string, string> = {
   'Open to': '求职意向',
   '2027 full-time SDE roles': '2027 年游戏开发全职岗位',
   'Selected work': '精选作品',
-  'Get in touch': '联系我',
-  'Move to disturb the field · click to add a site.': '移动鼠标可以扰动图案，点击可以加一个点。',
   'Voronoi partitions also ran': '同样的 Voronoi 划分，我也用在了',
   'land ownership in Mandate Order →': 'Mandate Order 的地块系统里 →',
   About: '关于我',
-  'In numbers': '数据一览',
   Shipped: '已上线',
   'Mandate Order featured screenshots': 'Mandate Order 精选截图',
   'Digital Sky · Steam Early Access · Aug 2026': '数字天空 · Steam 抢先体验 · 2026 年 8 月',
   'A Warring States war city-builder with real-time battles of thousands of soldiers. I built production C++ systems for it in Unreal Engine 5: threat-aware routing, spatial grouping, command relay, Voronoi land plots, the battle frontline, the skill system, and the input and UI layers.':
     '战国题材的战争城建游戏，实时战斗动辄数千士兵同屏。我用 UE5 和 C++ 为它做了多个线上系统：威胁感知寻路、单位分组、军令传递、Voronoi 地块、战场前线、技能系统，还有输入和 UI 框架。',
   'Inside the systems': '看看具体做了什么',
-  Latest: '最新动态',
-  'All updates →': '全部动态 →',
 
   // Bio (authored HTML)
   "I'm a software engineer who builds performance-critical C++ systems, from graph and spatial algorithms in a shipped real-time strategy game to developer-facing SDKs and tools.":
@@ -88,6 +81,29 @@ export const zh: Record<string, string> = {
   'Animation · live demo': '动画 · 在线演示',
   'Path Tracing Denoising': '路径追踪降噪',
   'ANGLE Graphics SDK': 'ANGLE 图形 SDK',
+  'CesiumJS Gaussian Splats': 'CesiumJS 高斯点云',
+  'Open source · WebGL 2 / GLSL': '开源 · WebGL 2 / GLSL',
+  'Routing for 2,000+ agents, KD-tree connectivity, skill and input systems':
+    '2000+ 单位寻路、KD 树连通性、技能与输入系统',
+  'Progressive accumulation that brings stochastic splats to sorted quality':
+    '渐进累积，让随机高斯点云收敛到排序渲染的画质',
+  'Evaluating articulated objects by the motions their joints induce':
+    '用关节带来的运动来评估铰接物体',
+  'Native C++ EGL bridge to managed OpenGL ES APIs for .NET':
+    '原生 C++ EGL 桥接到 .NET 托管 OpenGL ES API',
+  'UE5 training data and a PyTorch denoiser for low-sample path tracing':
+    'UE5 训练数据采集与 PyTorch 降噪器，面向低采样路径追踪',
+  'Spring lattice with constraint-based collisions, Euler and RK4':
+    '弹簧网格、基于约束的碰撞、Euler 与 RK4 积分',
+  'Jacobian IK through automatic differentiation, with mesh skinning':
+    '基于自动微分求雅可比的 IK，带网格蒙皮',
+
+  // Live stage on the entry page
+  'A soft body, running live': '软体仿真，实时运行',
+  'Grab a node and throw it at the sphere. Toggle pressure and springs, and watch the solver state update every frame.':
+    '拖住任意节点，把它甩向球体。可以开关压力和弹簧，求解器状态逐帧更新。',
+  'The full simulation project': '完整的仿真项目',
+  'Experience, education and awards': '经历、教育与奖项',
 
   // Skill modules
   'Engine Development': '引擎开发',
@@ -96,7 +112,6 @@ export const zh: Record<string, string> = {
   Graphics: '图形与仿真',
   'Gameplay Development': 'Gameplay 开发',
   'Graphics & Simulation': '图形与仿真',
-  'What I do': '方向',
   'Behavior trees': '行为树',
 
   // Command palette

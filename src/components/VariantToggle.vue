@@ -48,7 +48,7 @@ img {
   padding: 0.2rem 0.7rem;
   border: 1px solid var(--rule);
   border-radius: 2px;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 

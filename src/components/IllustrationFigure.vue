@@ -47,14 +47,12 @@ figcaption {
   padding: 10px 14px;
   border-top: 1px solid var(--rule);
   background: var(--bg-raised);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .illustration-kind {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--accent);
 }
 </style>

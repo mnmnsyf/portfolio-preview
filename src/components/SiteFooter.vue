@@ -2,12 +2,10 @@
   <footer class="footer">
     <div class="footer-cta">
       <template v-if="locale === 'zh'">
-        <p class="footer-kicker">求职意向</p>
         <p class="footer-line">游戏开发、软件工程、图形学</p>
       </template>
       <template v-else>
-        <p class="footer-kicker">Seeking 2027 full-time roles</p>
-        <p class="footer-line">Systems, graphics, simulation — <em>let’s talk.</em></p>
+        <p class="footer-line">Systems, graphics, simulation. Let’s talk.</p>
       </template>
       <div class="footer-email">
         <a :href="`mailto:${email}`">{{ email }}</a>
@@ -94,25 +92,16 @@ onBeforeUnmount(() => {
 .footer {
   margin-top: 160px;
   border-top: 1px solid var(--text);
-  padding-top: 56px;
-}
-.footer-kicker {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent);
+  padding-top: 64px;
 }
 .footer-line {
   margin: 14px 0 28px;
   font-family: var(--font-display);
-  font-size: clamp(40px, 6vw, 84px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  max-width: 16ch;
-}
-.footer-line em {
-  color: var(--text-muted);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 0.96;
+  letter-spacing: var(--display-tracking);
+  max-width: 18ch;
 }
 .footer-email {
   display: flex;
@@ -121,7 +110,7 @@ onBeforeUnmount(() => {
   gap: 14px;
 }
 .footer-email a {
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--text-heading);
   color: var(--text);
   border-bottom: 1px solid var(--text);
 }
@@ -131,8 +120,8 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 .copy {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   padding: 5px 12px;
   border: 1px solid var(--rule-strong);
   border-radius: 999px;
@@ -158,7 +147,7 @@ onBeforeUnmount(() => {
   gap: 0.45rem;
   border: 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .footer-links a:hover {
   color: var(--text);
@@ -167,12 +156,15 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 24px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .clock {
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+.footer-email a {
+  text-decoration: none;
 }
 </style>

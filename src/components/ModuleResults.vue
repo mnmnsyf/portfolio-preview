@@ -31,12 +31,14 @@ defineProps<{ results: ModuleResult[] }>()
 .result dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 600;
+  font-size: var(--text-heading);
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
   color: var(--text);
 }
 .result dt {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text-muted);
 }

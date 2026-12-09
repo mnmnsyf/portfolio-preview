@@ -23,7 +23,7 @@
       <label v-if="solver === 'dls'">
         λ
         <input v-model.number="lambda" type="range" min="0" max="60" step="1" />
-        <span class="tabular">{{ lambda }}</span>
+        <span class="telemetry">{{ lambda }}</span>
       </label>
     </template>
   </DemoFrame>

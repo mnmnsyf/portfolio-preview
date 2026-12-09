@@ -28,10 +28,7 @@
         />
         <span v-if="item.kind === 'video'" class="play" aria-hidden="true">▶</span>
       </button>
-      <span class="count" aria-hidden="true"
-        >{{ String(index + 1).padStart(2, '0') }} /
-        {{ String(items.length).padStart(2, '0') }}</span
-      >
+      <span class="count" aria-hidden="true">{{ index + 1 }} / {{ items.length }}</span>
     </div>
   </div>
 </template>
@@ -76,7 +73,7 @@ const active = computed(() => props.items[index.value] ?? props.items[0]!)
 }
 .swap-enter-active,
 .swap-leave-active {
-  transition: opacity 0.22s ease;
+  transition: opacity 180ms var(--ease-out);
 }
 .swap-enter-from,
 .swap-leave-to {
@@ -98,9 +95,9 @@ const active = computed(() => props.items[index.value] ?? props.items[0]!)
   background: var(--bg-inset);
   opacity: 0.55;
   transition:
-    opacity 0.2s,
-    border-color 0.2s,
-    transform 0.25s var(--ease-out);
+    opacity 180ms,
+    border-color 180ms,
+    transform 240ms var(--ease-out);
 }
 .thumb:hover {
   opacity: 0.9;
@@ -121,14 +118,14 @@ const active = computed(() => props.items[index.value] ?? props.items[0]!)
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: #fff;
   background: #0000004d;
 }
 .count {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }

@@ -25,7 +25,9 @@
         {{ t('Springs') }}
       </button>
       <button type="button" @click="drop">{{ t('Drop again') }}</button>
-      <span>{{ t('semi-implicit Euler') }} · {{ SUBSTEPS }} {{ t('substeps') }}</span>
+      <span class="telemetry"
+        >{{ t('semi-implicit Euler') }} · {{ SUBSTEPS }} {{ t('substeps') }}</span
+      >
     </template>
   </DemoFrame>
 </template>

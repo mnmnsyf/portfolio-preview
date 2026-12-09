@@ -1,9 +1,7 @@
 <template>
   <div class="projects-layout">
     <nav class="project-rail" :aria-label="t('Project index')">
-      <p class="rail-count">
-        <span>{{ pad(position + 1) }}</span> / {{ pad(entries.length) }} {{ t('projects') }}
-      </p>
+      <p class="rail-count">{{ entries.length }} {{ t('projects') }}</p>
       <div class="rail-group">
         <a
           v-for="project in group.projects"
@@ -13,7 +11,6 @@
           :class="{ current: active.project.id === project.id }"
           :aria-current="active.project.id === project.id ? 'true' : undefined"
         >
-          <span class="rail-num">{{ pad(order.get(project.id)!) }}</span>
           <span class="rail-title">{{ t(project.title) }}</span>
         </a>
       </div>
@@ -29,7 +26,6 @@
           class="chip"
           :class="{ current: active.project.id === entry.project.id }"
           :aria-current="active.project.id === entry.project.id ? 'true' : undefined"
-          ><span>{{ pad(entry.index) }}</span
           >{{ t(entry.project.title) }}</a
         >
       </nav>
@@ -42,8 +38,8 @@
             :aria-label="`${t('Previous project')}: ${t(previous.project.title)}`"
             >←</a
           >
-          <span class="step-count"
-            >{{ pad(position + 1) }} <span>/ {{ pad(entries.length) }}</span></span
+          <span class="step-count tabular"
+            >{{ position + 1 }} <span>/ {{ entries.length }}</span></span
           >
           <a
             class="step"
@@ -98,7 +94,6 @@ import { t } from '@/i18n'
 const props = defineProps<{ group: ProjectGroup; section: string; target?: string | null }>()
 
 const entries = props.group.projects.map((project, i) => ({ project, index: i + 1 }))
-const order = new Map(entries.map((entry) => [entry.project.id, entry.index]))
 
 const position = computed(() => {
   const target = props.target
@@ -110,8 +105,6 @@ const position = computed(() => {
 const active = computed(() => entries[position.value]!)
 const previous = computed(() => entries[(position.value - 1 + entries.length) % entries.length]!)
 const next = computed(() => entries[(position.value + 1) % entries.length]!)
-
-const pad = (n: number) => String(n).padStart(2, '0')
 
 function thumbnail(project: Project): string | undefined {
   if (project.id === 'project-mo') return mandateOrderScreenshots[0]?.src
@@ -175,19 +168,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   scrollbar-width: none;
   display: grid;
   gap: 22px;
-  padding-right: 4px;
+  /* Room for the current item's highlight, which bleeds left of the text column. */
+  padding: 0 4px 0 12px;
+  margin-left: -12px;
 }
 .rail-count {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   padding-bottom: 14px;
   border-bottom: 1px solid var(--text);
-}
-.rail-count span {
-  color: var(--accent);
 }
 .rail-group {
   display: grid;
@@ -195,41 +185,30 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 }
 .rail-link {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 6px;
-  padding: 7px 10px;
-  margin-left: -10px;
+  padding: 8px 12px;
+  margin-left: -12px;
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--text-muted);
   transition:
-    background-color 0.25s,
-    color 0.25s;
+    background-color 240ms,
+    color 240ms;
 }
 .rail-link:hover {
   color: var(--text);
   background: var(--bg-inset);
   text-decoration: none;
 }
-.rail-num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-faint);
-  padding-top: 1px;
-}
 .rail-link.current {
   color: var(--bg);
   background: var(--text);
 }
-.rail-link.current .rail-num {
-  color: var(--accent);
-}
-.rail-hint {
+.rail-link.current .rail-hint {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 
@@ -258,9 +237,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   border-radius: 50%;
   color: var(--text);
   transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
+    background-color 180ms,
+    color 180ms,
+    border-color 180ms;
 }
 .step:hover {
   background: var(--text);
@@ -269,8 +248,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   text-decoration: none;
 }
 .step-count {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   min-width: 52px;
   text-align: center;
@@ -288,14 +267,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .project-next-enter-active,
 .project-prev-enter-active {
   transition:
-    opacity 0.4s ease,
-    transform 0.5s var(--ease-out);
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
 }
 .project-next-leave-active,
 .project-prev-leave-active {
   transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 .project-next-enter-from {
   opacity: 0;
@@ -332,8 +311,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   color: var(--text);
   background: var(--bg-raised);
   transition:
-    border-color 0.25s,
-    transform 0.35s var(--ease-out);
+    border-color 240ms,
+    transform 240ms var(--ease-out);
 }
 .pager-card:hover {
   text-decoration: none;
@@ -354,7 +333,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   height: 100%;
   object-fit: cover;
   transform: scale(1.04);
-  transition: transform 0.8s var(--ease-out);
+  transition: transform 240ms var(--ease-out);
 }
 .pager-next:hover img {
   transform: scale(1);
@@ -375,16 +354,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   color: #fff;
 }
 .pager-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .pager-card strong {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 30px;
+  font-weight: 600;
+  font-size: var(--text-heading);
   line-height: 1.1;
 }
 .pager-next strong {
@@ -426,14 +403,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     padding: 6px 12px;
     border: 1px solid var(--rule-strong);
     border-radius: 999px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: var(--text-muted);
     white-space: nowrap;
-  }
-  .chip span {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: var(--text-faint);
   }
   .chip:hover {
     text-decoration: none;
@@ -443,9 +415,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     background: var(--text);
     border-color: var(--text);
     color: var(--bg);
-  }
-  .chip.current span {
-    color: var(--accent);
   }
 }
 @media (max-width: 640px) {
@@ -465,7 +434,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     min-height: 190px;
   }
   .pager-next strong {
-    font-size: 30px;
+    font-size: var(--text-heading);
   }
 }
 </style>

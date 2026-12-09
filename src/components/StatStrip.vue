@@ -52,7 +52,7 @@ let raf = 0
 
 function countUp() {
   const start = performance.now()
-  const duration = 1400
+  const duration = 600
   const tick = (now: number) => {
     const t = Math.min(1, (now - start) / duration)
     const eased = 1 - Math.pow(1 - t, 4)

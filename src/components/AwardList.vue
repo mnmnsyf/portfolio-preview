@@ -34,8 +34,8 @@ function tier(title: string) {
   border-top-color: var(--text);
 }
 .year {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
 }
 .medal {
@@ -62,7 +62,8 @@ function tier(title: string) {
 }
 .org {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-weight: 600;
+  font-size: var(--text-heading);
   line-height: 1.3;
 }
 @media (max-width: 860px) {
@@ -72,7 +73,7 @@ function tier(title: string) {
     padding: 18px 0;
   }
   .org {
-    font-size: 20px;
+    font-size: var(--text-heading);
   }
 }
 </style>

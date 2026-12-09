@@ -149,13 +149,13 @@ test('carousel navigation wraps and pauses automatic changes for interaction and
 
 test('Entry and role pages render as separate sections, with no separate Projects page', async () => {
   const entryHtml = pages.get('top')
-  assert.ok(entryHtml.includes('Welcome to my personal website.'))
+  assert.ok(entryHtml.includes('C++ systems for games, graphics and'))
   assert.ok(!entryHtml.includes('<article id="project-mo"'))
   assert.ok(!sections.some((section) => section.id === 'projects'))
   for (const role of ['engine', 'gameplay']) {
     const roleHtml = pages.get(role)
     assert.ok(roleHtml.includes('<article id="project-mo"'), `${role} opens on Mandate Order`)
-    assert.ok(!roleHtml.includes('Welcome to my personal website.'))
+    assert.ok(!roleHtml.includes('class="hero-title"'))
     assert.ok(!roleHtml.includes('id="experience"'))
   }
   assert.ok(pages.get('graphics').includes('<article id="cesium-stochastic-splats"'))
@@ -323,7 +323,7 @@ test('Chinese version translates the site and presents Fiona as a game developer
     for (const { section, project } of roleProjects)
       zhProjects.set(`${section}/${project.id}`, await renderPage(`#/${section}/${project.id}`))
     const entry = zhPages.get('top')
-    assert.ok(entry.includes('欢迎来到我的个人主页。'))
+    assert.ok(entry.includes('游戏开发、高性能 C++ 系统、图形学与物理仿真。'))
     assert.ok(entry.includes('佘泳霏'))
     assert.ok(entry.includes('游戏开发'))
     assert.match(entry, /class="lang-switch"[^>]*aria-checked="true"/)

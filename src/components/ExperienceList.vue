@@ -61,8 +61,8 @@ const items = computed(() => localize(experience))
   display: grid;
   align-content: start;
   gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   color: var(--text-faint);
   position: sticky;
   top: calc(var(--header-h) + 32px);
@@ -73,8 +73,8 @@ const items = computed(() => localize(experience))
 }
 .role {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 32px;
+  font-weight: 600;
+  font-size: var(--text-heading);
   line-height: 1.15;
 }
 .org {
@@ -84,7 +84,7 @@ const items = computed(() => localize(experience))
 .advisor {
   margin: 2px 0 0;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 .bullets {
   margin-top: 20px;
@@ -131,7 +131,7 @@ const items = computed(() => localize(experience))
     gap: 4px 14px;
   }
   .role {
-    font-size: 27px;
+    font-size: var(--text-heading);
   }
 }
 </style>

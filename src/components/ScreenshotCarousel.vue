@@ -54,10 +54,7 @@
         </button>
       </div>
       <div class="carousel-playback">
-        <span class="carousel-count" aria-live="off"
-          >{{ String(active + 1).padStart(2, '0') }} /
-          {{ String(slides.length).padStart(2, '0') }}</span
-        >
+        <span class="carousel-count" aria-live="off">{{ active + 1 }} / {{ slides.length }}</span>
         <button
           v-if="!reducedMotion"
           type="button"
@@ -142,7 +139,7 @@ onBeforeUnmount(() => {
 .carousel-track {
   display: flex;
   height: 100%;
-  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform 240ms var(--ease-out);
 }
 .carousel-slide {
   flex: 0 0 100%;
@@ -180,7 +177,7 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 .carousel-arrows button {
-  font-size: 23px;
+  font-size: var(--text-heading);
 }
 .carousel-controls button:hover {
   background: var(--bg-inset);
@@ -199,14 +196,14 @@ onBeforeUnmount(() => {
   background: var(--accent);
 }
 .carousel-count {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .carousel-credit {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 @container (max-width: 320px) {
