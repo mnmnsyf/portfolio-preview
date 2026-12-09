@@ -50,23 +50,24 @@
 }
 
 :root[data-theme='light'] {
-  --void: #eceae4;
-  --panel: #e2dfd7;
-  --panel-elevated: #f5f3ee;
-  --ink: #141414;
-  --muted: #5a5852;
-  --line: rgba(20, 20, 20, 0.14);
-  --line-strong: rgba(20, 20, 20, 0.28);
-  --signal: #e04300;
-  --signal-soft: rgba(224, 67, 0, 0.12);
-  --signal-hover: #c23a00;
-  --on-signal: #111111;
-  --scrim: rgba(20, 20, 20, 0.5);
+  /* Cool neutral greys with the cobalt accent from the original site. */
+  --void: #f4f5f7;
+  --panel: #e9ebef;
+  --panel-elevated: #ffffff;
+  --ink: #0f1115;
+  --muted: #555b66;
+  --line: rgba(15, 17, 21, 0.12);
+  --line-strong: rgba(15, 17, 21, 0.26);
+  --signal: #2a4fe0;
+  --signal-soft: rgba(42, 79, 224, 0.1);
+  --signal-hover: #1d3bb8;
+  --on-signal: #ffffff;
+  --scrim: rgba(15, 17, 21, 0.45);
 
-  --gl-bg: #eceae4;
-  --gl-ink: #141414;
-  --gl-line: #141414;
-  --gl-accent: #e04300;
+  --gl-bg: #f4f5f7;
+  --gl-ink: #0f1115;
+  --gl-line: #0f1115;
+  --gl-accent: #2a4fe0;
   --gl-line-alpha: 0.18;
   --gl-line-alpha-hover: 0.72;
   color-scheme: light;

@@ -7,6 +7,13 @@
           class="brand"
           :aria-label="`${t(site.name)} — ${t('back to introduction')}`"
         >
+          <img
+            class="brand-portrait"
+            :src="assetUrl(site.photo.src)"
+            alt=""
+            width="28"
+            height="28"
+          />
           <span class="brand-name">{{ t(site.name) }}</span>
         </a>
         <span v-if="active === 'top' && telemetry.live" class="nav-telemetry" aria-hidden="true"
@@ -79,6 +86,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { assetUrl } from '@/assetUrl'
 import { site, sections } from '@/data/site'
 import { sectionHref, type SectionId } from '@/navigation'
 import { useTheme } from '@/theme'

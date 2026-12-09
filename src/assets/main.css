@@ -83,7 +83,7 @@
 }
 .brand-block {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 18px;
   min-width: 0;
 }
@@ -109,6 +109,18 @@
 .brand:hover {
   color: var(--text);
   text-decoration: none;
+}
+.brand-portrait {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(0.4);
+  transition: filter var(--dur) var(--ease-out);
+}
+.brand:hover .brand-portrait {
+  filter: none;
 }
 .brand-name {
   font-family: var(--font-display);
