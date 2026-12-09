@@ -4,7 +4,9 @@
       ref="canvas"
       role="img"
       :aria-label="
-        t('Jello playground: mass-spring soft bodies on a ramp, helix, sphere, cone and wave pool')
+        t(
+          'Jello drop test: mass-spring soft bodies slide down a ramp, glance off a sphere and float in a tank',
+        )
       "
       @pointerdown="onDown"
       @pointermove="onMove"
@@ -22,26 +24,26 @@ import { cssColor } from '@/theme'
 import { fpsMeter, telemetry } from '@/viewport'
 
 /**
- * A 2D port of the CSCI 520 jello cube: 8×8 mass-spring lattices with
- * structural, shear and bend springs, an area-pressure constraint, RK4
- * integration, spring-anchor dragging with soft selection and a force clamp,
- * and the same obstacle set as the C++ showcase world: inclined plane,
- * helix, sphere, cone, a wave field with buoyancy and Stokes drift, and
- * jello–jello contact.
+ * A 2D drop test built on the CSCI 520 jello solver: 8×8 mass-spring
+ * lattices with structural, shear and bend springs, area pressure, RK4,
+ * and spring-anchor dragging with soft selection and a force clamp.
+ *
+ * The course reads left to right: a jello leaves the dispenser, slides down
+ * the ramp, glances off the sphere and comes to rest floating in the tank.
  */
 const meter = fpsMeter()
 
 const N = 8
 const NODES = N * N
-const MAX_BODIES = 4
+const MAX_BODIES = 3
 const SUBSTEPS = 8
 const GRAVITY = 1500
 const K_STRUCT = 2600
 const K_SHEAR = 1700
 const K_BEND = 800
-const D_SPRING = 9
+const D_SPRING = 12
 const K_PRESSURE = 9000
-const K_SHAPE = 140
+const K_SHAPE = 240
 const DRAG_K = 520
 const DRAG_D = 26
 const DRAG_MAX = 26000
@@ -101,15 +103,19 @@ let spacing = 14
 let simTime = 0
 
 // World geometry, rebuilt on resize. Everything sits to the right of the headline.
+interface Segment {
+  ax: number
+  ay: number
+  bx: number
+  by: number
+  th: number
+}
 const world = {
-  ramp: { ax: 0, ay: 0, bx: 0, by: 0, th: 4 },
-  /** A second, shallow incline near the floor that sends stray jellos back toward the cone. */
-  slope: null as null | { ax: number; ay: number; bx: number; by: number; th: number },
+  dispenser: { x: 0, y: 0 },
+  ramp: { ax: 0, ay: 0, bx: 0, by: 0, th: 4 } as Segment,
   sphere: { x: 0, y: 0, r: 0 },
-  cone: [0, 0, 0, 0, 0, 0] as number[],
-  helix: [] as { x: number; y: number; z: number }[],
-  helixR: 6,
-  pool: { x0: 0, base: 0, amp: 7, k: 0.035, omega: 2.4, drift: 260 },
+  /** Water tank: left wall from rim to floor, calm surface with a small swell. */
+  tank: { x0: 0, rim: 0, surface: 0, amp: 3 },
 }
 
 function layout(w: number, h: number) {
@@ -120,7 +126,7 @@ function layout(w: number, h: number) {
   spacing = Math.max(8, Math.min(m * 0.024, 17))
   const R = world
   if (portrait) {
-    // On a phone the headline fills the lower half, so the world ends just above it.
+    // On a phone the headline fills the lower half, so the course ends just above it.
     const title = canvas.value?.closest('.viewport')?.querySelector('.hero-title')
     const top = title
       ? title.getBoundingClientRect().top - canvas.value!.getBoundingClientRect().top
@@ -128,38 +134,49 @@ function layout(w: number, h: number) {
     floor = Math.max(h * 0.26, Math.min(h * 0.5, top - 10))
     const y0 = Math.min(h * 0.13, floor * 0.45)
     const Y = (f: number) => y0 + (floor - y0) * f
-    R.ramp = { ax: w * 0.05, ay: Y(0.22), bx: w * 0.42, by: Y(0.5), th: 3 }
-    R.sphere = { x: w * 0.82, y: Y(0.4), r: m * 0.085 }
-    R.cone = [w * 0.53, Y(0.62), w * 0.44, floor, w * 0.62, floor]
-    R.pool = { ...R.pool, x0: w * 0.64, base: floor - spacing * 2, amp: 3 }
-    world.helix = []
-    R.slope = null
+    R.ramp = { ax: w * 0.06, ay: Y(0.12), bx: w * 0.38, by: Y(0.45), th: 3 }
+    // The phone strip is short, so the course there is just ramp and tank.
+    R.sphere = { x: 0, y: 0, r: 0 }
+    R.tank = { x0: w * 0.58, rim: Y(0.5), surface: floor - spacing * 3.2, amp: 2 }
   } else {
     floor = h - 2
-    R.ramp = { ax: w * 0.5, ay: h * 0.17, bx: w * 0.67, by: h * 0.26, th: 4 }
-    R.sphere = { x: w * 0.9, y: h * 0.3, r: m * 0.08 }
-    R.cone = [w * 0.79, h * 0.74, w * 0.72, floor, w * 0.86, floor]
-    R.pool = { ...R.pool, x0: w * 0.86, base: h * 0.8, amp: 7 }
-    R.slope = { ax: w * 0.44, ay: h * 0.9, bx: w * 0.73, by: h, th: 3 }
-    buildHelix(w * 0.715, h * 0.36, h * 0.62, m * 0.04)
+    R.ramp = { ax: w * 0.5, ay: h * 0.19, bx: w * 0.68, by: h * 0.35, th: 4 }
+    R.sphere = { x: w * 0.86, y: h * 0.5, r: m * 0.07 }
+    R.tank = { x0: w * 0.69, rim: h * 0.68, surface: h * 0.76, amp: 3 }
   }
   R.ramp.th = Math.max(R.ramp.th, spacing * 0.35)
-  R.helixR = Math.max(5, spacing * 0.6)
+  // Jellos drop in from just above the top edge, over the high end of the ramp.
+  R.dispenser = { x: R.ramp.ax + spacing * 5, y: -((N - 1) * spacing) / 2 - spacing }
 }
 
-/** A helix seen from the side is a sine of beads; z only decides which beads read as in front. */
-function buildHelix(cx: number, y0: number, y1: number, radius: number) {
-  world.helix = []
-  const turns = 2.25
-  const count = Math.round((y1 - y0) / (spacing * 0.85))
-  for (let i = 0; i <= count; i++) {
-    const t = (i / count) * turns * Math.PI * 2
-    world.helix.push({
-      x: cx + radius * Math.sin(t),
-      y: y0 + ((y1 - y0) * i) / count,
-      z: Math.cos(t),
-    })
-  }
+/** Walls the nodes collide with: the ramp and the tank's left wall. */
+function segments(): Segment[] {
+  const t = world.tank
+  return [world.ramp, { ax: t.x0, ay: t.rim, bx: t.x0, by: floor, th: Math.max(3, spacing * 0.3) }]
+}
+
+/**
+ * The next jello always drops in above the high end of the ramp. Requests
+ * queue up and are released one at a time once the drop zone is clear, so
+ * two jellos are never born inside each other.
+ */
+let pending = 0
+function dispense() {
+  pending = Math.min(pending + 1, MAX_BODIES)
+}
+
+function releaseQueued() {
+  if (!pending) return
+  const d = world.dispenser
+  const side = (N - 1) * spacing
+  for (const b of bodies)
+    for (let i = 0; i < NODES; i++) {
+      const x = b.p[2 * i]!
+      const y = b.p[2 * i + 1]!
+      if (Math.abs(x - d.x) < side * 1.1 && y < side * 0.8) return
+    }
+  pending--
+  spawn(d.x, d.y, 30, 0, 0)
 }
 
 function spawn(x: number, y: number, vx = 0, vy = 0, tilt = 0) {
@@ -188,6 +205,7 @@ function spawn(x: number, y: number, vx = 0, vy = 0, tilt = 0) {
 
 function drop() {
   bodies = []
+  pending = 0
   simTime = 0
   for (const s of springs) {
     const ar = Math.floor(s.a / N)
@@ -196,14 +214,10 @@ function drop() {
     const bc = s.b % N
     s.rest = Math.hypot(ac - bc, ar - br) * spacing
   }
-  const portrait = H > W * 1.1
-  if (portrait) {
-    spawn(W * 0.2, world.ramp.ay - spacing * 6, 40, 0, 0.1)
-    spawn(W * 0.8, world.sphere.y - world.sphere.r - spacing * 6, -30, 0, -0.3)
-  } else {
-    spawn(W * 0.55, H * 0.02, 60, 0, 0.12)
-    spawn(W * 0.87, H * 0.06, -40, 0, -0.35)
-  }
+  dispense()
+  // A second jello already floats in the tank, so the scene reads at a glance.
+  const t = world.tank
+  spawn((t.x0 + W) / 2 + spacing * 2, t.surface - spacing, 0, 0, 0)
 }
 
 function area(p: Float64Array) {
@@ -254,6 +268,9 @@ function accel(b: Body, p: Float64Array, v: Float64Array, a: Float64Array, time:
     a[2 * j]! += nx * 0.5
     a[2 * j + 1]! += ny * 0.5
   }
+  let angle = 0
+  let ccx = 0
+  let ccy = 0
   // Shape matching: a soft pull toward the best-fit rotated rest lattice. It
   // keeps the jello from folding inside out after a hard throw.
   {
@@ -279,6 +296,9 @@ function accel(b: Body, p: Float64Array, v: Float64Array, a: Float64Array, time:
     const len = Math.hypot(sDot, sCross) || 1
     const cos = sDot / len
     const sin = sCross / len
+    angle = Math.atan2(sin, cos)
+    ccx = cx
+    ccy = cy
     for (let i = 0; i < NODES; i++) {
       const qx = (i % N) * spacing - half
       const qy = Math.floor(i / N) * spacing - half
@@ -286,17 +306,42 @@ function accel(b: Body, p: Float64Array, v: Float64Array, a: Float64Array, time:
       a[2 * i + 1]! += K_SHAPE * (cy + sin * qx + cos * qy - p[2 * i + 1]!)
     }
   }
-  // Wave field: buoyancy spring to the moving surface plus Stokes drift.
-  const pool = world.pool
-  for (let i = 0; i < NODES; i++) {
-    const x = p[2 * i]!
-    if (x < pool.x0) continue
-    const phase = pool.k * x - pool.omega * time
-    const depth = p[2 * i + 1]! - (pool.base + pool.amp * Math.sin(phase))
-    if (depth < -spacing * 0.5) continue
-    a[2 * i + 1]! += -60 * depth - 4 * v[2 * i + 1]! - GRAVITY * 0.6
-    // The tide turns every few seconds so floating jellos rock between the wall and the cone.
-    a[2 * i]! += pool.drift * Math.sin(time * 0.45) * (1 + 0.5 * Math.cos(phase)) - 1.5 * v[2 * i]!
+  // Tank water: buoyancy grows with depth up to a cap, and submerged nodes
+  // feel drag plus a pull toward the body's mean velocity. That second term
+  // damps spin, so a floating jello settles instead of turning in place.
+  {
+    const t = world.tank
+    let mvx = 0
+    let mvy = 0
+    for (let i = 0; i < NODES; i++) {
+      mvx += v[2 * i]!
+      mvy += v[2 * i + 1]!
+    }
+    mvx /= NODES
+    mvy /= NODES
+    const kb = GRAVITY / spacing
+    // A jello balanced on top of the tank wall is tipped in rather than left hanging there.
+    const side = (N - 1) * spacing
+    for (let i = 0; i < NODES; i++) {
+      const x = p[2 * i]!
+      const y = p[2 * i + 1]!
+      if (Math.abs(x - t.x0) < side * 0.7 && y > t.rim - side && y < t.rim + spacing)
+        a[2 * i]! += 700
+    }
+    for (let i = 0; i < NODES; i++) {
+      const x = p[2 * i]!
+      if (x < t.x0) continue
+      const surface = t.surface + t.amp * Math.sin(0.03 * x - 1.6 * time)
+      const depth = p[2 * i + 1]! - surface
+      if (depth <= 0) continue
+      a[2 * i + 1]! -= kb * Math.min(depth, 3 * spacing)
+      a[2 * i]! += -2.5 * v[2 * i]! - 6 * (v[2 * i]! - mvx)
+      a[2 * i + 1]! += -2.5 * v[2 * i + 1]! - 6 * (v[2 * i + 1]! - mvy)
+      // Righting torque: a light block floats flat, so a tilted jello turns back level.
+      const alpha = -9 * Math.sin(4 * angle)
+      a[2 * i]! += -alpha * (p[2 * i + 1]! - ccy)
+      a[2 * i + 1]! += alpha * (x - ccx)
+    }
   }
   // Spring-anchor drag with quadratic falloff and a per-node force clamp.
   if (dragBody === b && dragNode >= 0) {
@@ -379,6 +424,7 @@ function push(
 function collide(b: Body) {
   const { p, v } = b
   const R = world
+  const segs = segments()
   for (let i = 0; i < NODES; i++) {
     // Velocity clamp keeps a fast flick from tunnelling through thin obstacles.
     const sp = Math.hypot(v[2 * i]!, v[2 * i + 1]!)
@@ -394,8 +440,8 @@ function collide(b: Body) {
     if (x > W - 2) push(b, i, -1, 0, x - (W - 2))
     x = p[2 * i]!
     y = p[2 * i + 1]!
-    // Inclined planes, as thick segments.
-    for (const seg of R.slope ? [R.ramp, R.slope] : [R.ramp]) {
+    // Ramp and tank wall, as thick segments.
+    for (const seg of segs) {
       const { ax, ay, bx, by, th } = seg
       const ex = bx - ax
       const ey = by - ay
@@ -412,60 +458,21 @@ function collide(b: Body) {
       const d = Math.hypot(dx, dy)
       if (d < R.sphere.r && d > 1e-6) push(b, i, dx / d, dy / d, R.sphere.r - d, 0.35)
     }
-    // Helix beads.
-    for (const bead of R.helix) {
-      const dx = p[2 * i]! - bead.x
-      const dy = p[2 * i + 1]! - bead.y
-      const d2 = dx * dx + dy * dy
-      if (d2 < R.helixR * R.helixR && d2 > 1e-9) {
-        const d = Math.sqrt(d2)
-        push(b, i, dx / d, dy / d, R.helixR - d, 0.3)
-      }
-    }
-    // Cone (a triangle in 2D): leave through the nearest edge.
-    coneOut(b, i)
   }
-}
-
-function coneOut(b: Body, i: number) {
-  const c = world.cone
-  const x = b.p[2 * i]!
-  const y = b.p[2 * i + 1]!
-  let best = Infinity
-  let bnx = 0
-  let bny = 0
-  for (let e = 0; e < 3; e++) {
-    const ax = c[2 * e]!
-    const ay = c[2 * e + 1]!
-    const bx = c[(2 * e + 2) % 6]!
-    const by = c[(2 * e + 3) % 6]!
-    const ex = bx - ax
-    const ey = by - ay
-    const len = Math.hypot(ex, ey)
-    // Outward normal for a clockwise-in-screen triangle (apex, left, right).
-    const nx = -ey / len
-    const ny = ex / len
-    const dist = (x - ax) * nx + (y - ay) * ny
-    if (dist > 0) return
-    if (-dist < best) {
-      best = -dist
-      bnx = nx
-      bny = ny
-    }
-  }
-  push(b, i, bnx, bny, best, 0.25)
 }
 
 /**
  * Nodes alone let a thin feature slip between two of them, so the outline's
- * edges are also pushed off the round obstacles: sphere, helix beads and the
- * cone's apex.
+ * edges are also pushed off the sphere and off the rounded ends of the ramp
+ * and the tank wall, the only places an edge could snag.
  */
 function edgesOffCircles(b: Body) {
   const R = world
   const circles: [number, number, number][] = [[R.sphere.x, R.sphere.y, R.sphere.r]]
-  for (const bead of R.helix) circles.push([bead.x, bead.y, R.helixR])
-  circles.push([R.cone[0]!, R.cone[1]!, 3])
+  for (const seg of segments()) {
+    circles.push([seg.ax, seg.ay, seg.th])
+    circles.push([seg.bx, seg.by, seg.th])
+  }
   const { p } = b
   for (let e = 0; e < boundary.length; e++) {
     const i = boundary[e]!
@@ -558,6 +565,7 @@ function separate(A: Body, B: Body) {
 }
 
 function step(dt: number) {
+  releaseQueued()
   const h = dt / SUBSTEPS
   for (let s = 0; s < SUBSTEPS; s++) {
     for (const b of bodies) {
@@ -577,7 +585,7 @@ function step(dt: number) {
     if (b.bad > 0.6) {
       if (dragBody === b) onUp()
       bodies.splice(k, 1)
-      spawn(W * (H > W * 1.1 ? 0.3 : 0.56), -spacing * N, 0, 0, 0)
+      dispense()
       k--
     }
   }
@@ -617,27 +625,41 @@ function draw(ctx: CanvasRenderingContext2D, width: number, height: number) {
   ctx.clearRect(0, 0, width, height)
   const R = world
 
-  // Wave pool.
-  const pool = R.pool
+  // Tank: water body, a gently moving surface line, and the left wall.
+  const tk = R.tank
   ctx.beginPath()
-  for (let x = pool.x0; x <= width + 4; x += 6) {
-    const y = pool.base + pool.amp * Math.sin(pool.k * x - pool.omega * simTime)
-    if (x === pool.x0) ctx.moveTo(x, y)
+  for (let x = tk.x0; x <= width + 6; x += 6) {
+    const y = tk.surface + tk.amp * Math.sin(0.03 * x - 1.6 * simTime)
+    if (x === tk.x0) ctx.moveTo(x, y)
     else ctx.lineTo(x, y)
   }
   ctx.strokeStyle = ink
-  ctx.globalAlpha = 0.5
+  ctx.globalAlpha = 0.35
   ctx.lineWidth = 1
   ctx.stroke()
   ctx.lineTo(width, floor)
-  ctx.lineTo(pool.x0, floor)
+  ctx.lineTo(tk.x0, floor)
   ctx.closePath()
   ctx.fillStyle = accent
-  ctx.globalAlpha = 0.06
+  ctx.globalAlpha = 0.07
   ctx.fill()
   ctx.globalAlpha = 1
 
-  // Floor line (only drawn when the world stops above the headline).
+  ctx.strokeStyle = faint
+  ctx.lineCap = 'round'
+  for (const seg of segments()) {
+    ctx.lineWidth = seg.th * 2
+    ctx.globalAlpha = 0.55
+    ctx.beginPath()
+    ctx.moveTo(seg.ax, seg.ay)
+    ctx.lineTo(seg.bx, seg.by)
+    ctx.stroke()
+  }
+  ctx.globalAlpha = 1
+  ctx.lineWidth = 1
+  ctx.lineCap = 'butt'
+
+  // Floor line, only when the course stops above a phone's headline.
   if (floor < height - 4) {
     ctx.strokeStyle = faint
     ctx.beginPath()
@@ -646,58 +668,15 @@ function draw(ctx: CanvasRenderingContext2D, width: number, height: number) {
     ctx.stroke()
   }
 
-  // Ramp.
-  ctx.strokeStyle = faint
-  ctx.lineCap = 'round'
-  ctx.lineWidth = R.ramp.th * 2
-  ctx.globalAlpha = 0.55
-  ctx.beginPath()
-  ctx.moveTo(R.ramp.ax, R.ramp.ay)
-  ctx.lineTo(R.ramp.bx, R.ramp.by)
-  ctx.stroke()
-  if (R.slope) {
-    ctx.lineWidth = 2
-    ctx.globalAlpha = 0.4
-    ctx.beginPath()
-    ctx.moveTo(R.slope.ax, R.slope.ay)
-    ctx.lineTo(R.slope.bx, R.slope.by)
-    ctx.stroke()
-  }
-  ctx.globalAlpha = 1
-  ctx.lineWidth = 1
-  ctx.lineCap = 'butt'
-
   // Sphere.
-  ctx.beginPath()
-  ctx.arc(R.sphere.x, R.sphere.y, R.sphere.r, 0, Math.PI * 2)
-  ctx.strokeStyle = faint
-  ctx.setLineDash([3, 4])
-  ctx.stroke()
-  ctx.setLineDash([])
-
-  // Cone.
-  const c = R.cone
-  ctx.beginPath()
-  ctx.moveTo(c[0]!, c[1]!)
-  ctx.lineTo(c[2]!, c[3]!)
-  ctx.lineTo(c[4]!, c[5]!)
-  ctx.closePath()
-  ctx.fillStyle = ink
-  ctx.globalAlpha = 0.05
-  ctx.fill()
-  ctx.globalAlpha = 1
-  ctx.strokeStyle = faint
-  ctx.stroke()
-
-  // Helix: back beads faint, front beads solid, so the coil reads as 3D.
-  for (const bead of R.helix) {
+  if (R.sphere.r > 0) {
     ctx.beginPath()
-    ctx.arc(bead.x, bead.y, R.helixR * (0.75 + 0.25 * bead.z), 0, Math.PI * 2)
-    ctx.fillStyle = bead.z > 0 ? ink : faint
-    ctx.globalAlpha = bead.z > 0 ? 0.55 : 0.5
-    ctx.fill()
+    ctx.arc(R.sphere.x, R.sphere.y, R.sphere.r, 0, Math.PI * 2)
+    ctx.strokeStyle = faint
+    ctx.setLineDash([3, 4])
+    ctx.stroke()
+    ctx.setLineDash([])
   }
-  ctx.globalAlpha = 1
 
   for (const b of bodies) drawBody(ctx, b, ink, faint, accent)
 
@@ -774,8 +753,8 @@ function onDown(event: PointerEvent) {
       }
     }
   if (!best) {
-    // Empty space drops a new jello under the pointer (oldest one goes when full).
-    if (q.y < floor - spacing * 4) spawn(q.x, q.y, 0, 0, (Math.random() - 0.5) * 0.8)
+    // Empty space sends the next jello down the course (the oldest goes when full).
+    dispense()
     return
   }
   dragBody = best
