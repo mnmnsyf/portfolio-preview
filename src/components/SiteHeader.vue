@@ -3,7 +3,7 @@
     <header ref="viewport" class="viewport" :data-scene="scene">
       <div class="scene-layer">
         <VoronoiField v-if="scene === 'voronoi'" ref="sceneRef" />
-        <SpringLattice v-else-if="scene === 'soft'" ref="sceneRef" bare />
+        <JelloPlayground v-else-if="scene === 'soft'" ref="sceneRef" />
         <SplatScene v-else ref="sceneRef" />
       </div>
       <div class="viewport-shade" aria-hidden="true"></div>
@@ -117,8 +117,8 @@ import WorkIndex from './WorkIndex.vue'
 import VoronoiField from './demos/VoronoiField.vue'
 
 // Scene chunks load on demand; a failed chunk leaves the viewport empty, not broken.
-const SpringLattice = defineAsyncComponent({
-  loader: () => import('./demos/SpringLattice.vue'),
+const JelloPlayground = defineAsyncComponent({
+  loader: () => import('./demos/JelloPlayground.vue'),
   onError: (_error, _retry, fail) => fail(),
 })
 const SplatScene = defineAsyncComponent({
@@ -137,7 +137,7 @@ const scenes: { id: SceneId; label: string; reset: string; hint: string }[] = [
     id: 'soft',
     label: 'Soft body 2D',
     reset: 'Drop again',
-    hint: 'Grab a node and throw it at the sphere.',
+    hint: 'Grab a jello and throw it; click empty space to drop another.',
   },
   {
     id: 'splat',

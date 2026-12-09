@@ -848,7 +848,10 @@ export const zh: Record<string, string> = {
   'Reset camera': '重置视角',
   'Move the pointer to push the cells; click or tap to add a site.':
     '移动指针推开细胞，点击或轻触可以加一个站点。',
-  'Grab a node and throw it at the sphere.': '抓住任意节点，把它甩向球体。',
+  'Grab a jello and throw it; click empty space to drop another.': '抓起果冻甩出去，点击空白处再掉一块。',
+  'Jello playground: mass-spring soft bodies on a ramp, helix, sphere, cone and wave pool':
+    '果冻游乐场：质点弹簧软体在斜面、螺旋体、球体、锥体和波浪池之间互动',
+  jellos: '块果冻',
   'Drag to orbit the splat cloud.': '拖拽可以绕着点云旋转。',
   'Rotating cloud of anisotropic Gaussian splats that can be orbited by dragging':
     '可拖拽旋转的各向异性高斯泼溅点云',
