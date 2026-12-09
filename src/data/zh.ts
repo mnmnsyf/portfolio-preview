@@ -26,8 +26,6 @@ export const zh: Record<string, string> = {
   'back to introduction': '返回首页',
 
   // Footer
-  Copy: '复制',
-  Copied: '已复制',
   'Contact and profiles': '联系方式与主页',
   'Last updated': '最后更新',
   Email: '邮箱',
