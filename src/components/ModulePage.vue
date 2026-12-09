@@ -6,9 +6,13 @@
       <h2 :id="`${module.id}-skills`" class="block-label">{{ t('Skills') }}</h2>
       <p class="skill-line">
         <template v-for="(skill, i) in module.skills" :key="skill"
-          ><span v-if="i" class="sep" aria-hidden="true"> · </span
-          ><span class="skill">{{ t(skill) }}</span></template
-        >
+          ><span class="skill"
+            >{{ t(skill)
+            }}<span v-if="i < module.skills.length - 1" class="sep" aria-hidden="true">
+              ·
+            </span></span
+          >
+        </template>
       </p>
     </section>
 

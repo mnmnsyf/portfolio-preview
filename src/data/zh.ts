@@ -42,8 +42,6 @@ export const zh: Record<string, string> = {
   'Open to': '求职意向',
   '2027 full-time SDE roles': '2027 年游戏开发全职岗位',
   'Selected work': '精选作品',
-  'Voronoi partitions also ran': '同样的 Voronoi 划分，我也用在了',
-  'land ownership in Mandate Order →': 'Mandate Order 的地块系统里 →',
   About: '关于我',
   Shipped: '已上线',
   'Mandate Order featured screenshots': 'Mandate Order 精选截图',
@@ -72,7 +70,6 @@ export const zh: Record<string, string> = {
   'Chengdu Digital Sky': '成都数字天空',
 
   // Work index
-  'Shipped · UE5 · C++': '已上线 · UE5 · C++',
   'Research · co-first author': '科研 · 共同一作',
   'UE5 · PyTorch · ongoing': 'UE5 · PyTorch · 进行中',
   'Mass-Spring Soft Body': '质点弹簧软体',
@@ -83,8 +80,6 @@ export const zh: Record<string, string> = {
   'ANGLE Graphics SDK': 'ANGLE 图形 SDK',
   'CesiumJS Gaussian Splats': 'CesiumJS 高斯点云',
   'Open source · WebGL 2 / GLSL': '开源 · WebGL 2 / GLSL',
-  'Routing for 2,000+ agents, KD-tree connectivity, skill and input systems':
-    '2000+ 单位寻路、KD 树连通性、技能与输入系统',
   'Progressive accumulation that brings stochastic splats to sorted quality':
     '渐进累积，让随机高斯点云收敛到排序渲染的画质',
   'Evaluating articulated objects by the motions their joints induce':
@@ -99,10 +94,6 @@ export const zh: Record<string, string> = {
     '基于自动微分求雅可比的 IK，带网格蒙皮',
 
   // Live stage on the entry page
-  'A soft body, running live': '软体仿真，实时运行',
-  'Grab a node and throw it at the sphere. Toggle pressure and springs, and watch the solver state update every frame.':
-    '拖住任意节点，把它甩向球体。可以开关压力和弹簧，求解器状态逐帧更新。',
-  'The full simulation project': '完整的仿真项目',
   'Experience, education and awards': '经历、教育与奖项',
 
   // Skill modules
@@ -198,8 +189,8 @@ export const zh: Record<string, string> = {
   off: '关',
   Springs: '弹簧',
   'Drop again': '重新掉落',
-  nodes: '个节点',
-  springs: '根弹簧',
+  nodes: '节点',
+  springs: '弹簧',
   area: '面积',
   'semi-implicit Euler': '半隐式欧拉',
   substeps: '个子步',
@@ -846,4 +837,28 @@ export const zh: Record<string, string> = {
   'DART-style deflection and commentary': '仿 DART 的偏转和解说',
   'Physics as scoring': '物理即计分',
   'November 2026': '2026 年 11 月',
+
+  // Live viewport
+  'Explore flagship work': '查看旗舰作品',
+  'Viewport scene': '视口场景',
+  'Voronoi field': 'Voronoi 场',
+  'Soft body 2D': '2D 软体',
+  'Gaussian splats': '高斯泼溅',
+  'Reset field': '重置场',
+  'Reset camera': '重置视角',
+  'Move the pointer to push the cells; click or tap to add a site.':
+    '移动指针推开细胞，点击或轻触可以加一个站点。',
+  'Grab a node and throw it at the sphere.': '抓住任意节点，把它甩向球体。',
+  'Drag to orbit the splat cloud.': '拖拽可以绕着点云旋转。',
+  'Rotating cloud of anisotropic Gaussian splats that can be orbited by dragging':
+    '可拖拽旋转的各向异性高斯泼溅点云',
+  'soft body': '软体',
+  voronoi: 'Voronoi',
+  'gaussian splat': '高斯泼溅',
+  splats: '个泼溅',
+  sorted: '已排序',
+  sites: '个站点',
+  Close: '关闭',
+  'Build a rocket, fly it by hand, and steer a DART-style probe into an asteroid':
+    '造火箭、手动飞行，再把仿 DART 探测器撞向小行星',
 }

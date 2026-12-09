@@ -1,17 +1,22 @@
 <template>
   <div id="top" class="entry">
-    <header class="hero">
-      <VoronoiField />
-      <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <h1 v-if="locale === 'zh'" class="hero-title">
-          游戏开发、高性能 C++ 系统、图形学与物理仿真。
-        </h1>
-        <h1 v-else class="hero-title">
-          I build <span class="nowrap">real-time</span> C++ systems for games, graphics and
-          simulation.
-        </h1>
-        <div class="hero-foot">
+    <header ref="viewport" class="viewport" :data-scene="scene">
+      <div class="scene-layer">
+        <VoronoiField v-if="scene === 'voronoi'" ref="sceneRef" />
+        <SpringLattice v-else-if="scene === 'soft'" ref="sceneRef" bare />
+        <SplatScene v-else ref="sceneRef" />
+      </div>
+      <div class="viewport-shade" aria-hidden="true"></div>
+
+      <div class="viewport-inner">
+        <div class="stage-copy">
+          <h1 v-if="locale === 'zh'" class="hero-title">
+            游戏开发、高性能 C++ 系统、图形学与物理仿真。
+          </h1>
+          <h1 v-else class="hero-title">
+            I build <span class="nowrap">real-time</span> C++ systems for games, graphics and
+            simulation.
+          </h1>
           <p v-if="locale === 'zh'" class="hero-role">
             {{ t(site.name) }}。在 Steam 已上线的 Mandate Order 中负责 8 个生产系统；USC
             计算机科学硕士在读，寻找 2027 年全职机会。
@@ -20,58 +25,63 @@
             {{ site.name }}. Eight production systems shipped in Mandate Order on Steam; M.S. CS at
             USC, open to 2027 full-time roles.
           </p>
-          <a class="button button-primary" href="#/engine"
-            >{{ t('Selected work') }} <span aria-hidden="true">→</span></a
-          >
+          <div class="hero-actions">
+            <button type="button" class="button button-primary" @click="toFlagship">
+              {{ t('Explore flagship work') }} <span aria-hidden="true">→</span>
+            </button>
+            <p class="hero-hint">{{ t(current.hint) }}</p>
+          </div>
+        </div>
+
+        <div class="dock" data-no-site>
+          <div class="segmented" role="radiogroup" :aria-label="t('Viewport scene')">
+            <button
+              v-for="item in scenes"
+              :key="item.id"
+              type="button"
+              role="radio"
+              :aria-checked="scene === item.id"
+              @click="scene = item.id"
+            >
+              {{ t(item.label) }}
+            </button>
+          </div>
+          <button type="button" class="dock-reset" @click="resetScene">
+            {{ t(current.reset) }}
+          </button>
         </div>
       </div>
-      <p class="hero-hint" data-no-site>
-        {{ t('Voronoi partitions also ran') }}
-        <a href="#/engine/project-mo">{{ t('land ownership in Mandate Order →') }}</a>
-      </p>
     </header>
 
-    <section class="chapter flagship" aria-labelledby="flagship-heading">
+    <section id="flagship" class="chapter flagship" aria-labelledby="flagship-heading">
+      <div class="flagship-head">
+        <p class="meta-line">{{ t('Digital Sky · Steam Early Access · Aug 2026') }}</p>
+        <h2 id="flagship-heading" class="display-title">Mandate Order</h2>
+        <p class="flagship-text">
+          {{
+            t(
+              'A Warring States war city-builder with real-time battles of thousands of soldiers. I built production C++ systems for it in Unreal Engine 5: threat-aware routing, spatial grouping, command relay, Voronoi land plots, the battle frontline, the skill system, and the input and UI layers.',
+            )
+          }}
+        </p>
+      </div>
       <div class="flagship-grid">
-        <div class="flagship-copy">
-          <p class="meta-line">{{ t('Digital Sky · Steam Early Access · Aug 2026') }}</p>
-          <h2 id="flagship-heading" class="display-title">Mandate Order</h2>
-          <p class="flagship-text">
-            {{
-              t(
-                'A Warring States war city-builder with real-time battles of thousands of soldiers. I built production C++ systems for it in Unreal Engine 5: threat-aware routing, spatial grouping, command relay, Voronoi land plots, the battle frontline, the skill system, and the input and UI layers.',
-              )
-            }}
-          </p>
-          <a class="text-link" href="#/engine/project-mo"
-            >{{ t('Inside the systems') }} <span aria-hidden="true">→</span></a
-          >
-        </div>
         <ScreenshotCarousel
           :slides="mandateOrderScreenshots"
           label="Mandate Order featured screenshots"
           class="shipped-carousel"
         />
+        <aside class="systems">
+          <h3 class="systems-title">{{ t('Systems I owned') }}</h3>
+          <ul>
+            <li v-for="title in systems" :key="title">{{ t(title) }}</li>
+          </ul>
+          <a class="text-link" href="#/engine/project-mo"
+            >{{ t('Inside the systems') }} <span aria-hidden="true">→</span></a
+          >
+        </aside>
       </div>
-
-      <div class="stage">
-        <div class="stage-inner">
-          <div class="stage-copy">
-            <h2 id="stage-heading">{{ t('A soft body, running live') }}</h2>
-            <p>
-              {{
-                t(
-                  'Grab a node and throw it at the sphere. Toggle pressure and springs, and watch the solver state update every frame.',
-                )
-              }}
-            </p>
-            <a class="text-link" href="#/graphics/jello-simulation"
-              >{{ t('The full simulation project') }} <span aria-hidden="true">→</span></a
-            >
-          </div>
-          <SpringLattice class="stage-demo" />
-        </div>
-      </div>
+      <StatStrip />
     </section>
 
     <section class="chapter" aria-labelledby="work-heading">
@@ -90,24 +100,93 @@
           >
         </div>
       </div>
-      <StatStrip />
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { site } from '@/data/site'
+import { projectGroups } from '@/data/projects'
 import { locale, t } from '@/i18n'
+import { telemetry, type SceneId } from '@/viewport'
 import { mandateOrderScreenshots } from '@/data/mandateOrderScreenshots'
 import ScreenshotCarousel from './ScreenshotCarousel.vue'
 import StatStrip from './StatStrip.vue'
 import WorkIndex from './WorkIndex.vue'
 import VoronoiField from './demos/VoronoiField.vue'
 
-// The demo chunk loads on its own; if it fails, the rest of the page is unaffected.
+// Scene chunks load on demand; a failed chunk leaves the viewport empty, not broken.
 const SpringLattice = defineAsyncComponent({
   loader: () => import('./demos/SpringLattice.vue'),
   onError: (_error, _retry, fail) => fail(),
+})
+const SplatScene = defineAsyncComponent({
+  loader: () => import('./demos/SplatScene.vue'),
+  onError: (_error, _retry, fail) => fail(),
+})
+
+const scenes: { id: SceneId; label: string; reset: string; hint: string }[] = [
+  {
+    id: 'voronoi',
+    label: 'Voronoi field',
+    reset: 'Reset field',
+    hint: 'Move the pointer to push the cells; click or tap to add a site.',
+  },
+  {
+    id: 'soft',
+    label: 'Soft body 2D',
+    reset: 'Drop again',
+    hint: 'Grab a node and throw it at the sphere.',
+  },
+  {
+    id: 'splat',
+    label: 'Gaussian splats',
+    reset: 'Reset camera',
+    hint: 'Drag to orbit the splat cloud.',
+  },
+]
+
+const scene = ref<SceneId>('voronoi')
+const current = computed(() => scenes.find((item) => item.id === scene.value)!)
+const sceneRef = ref<{ reset?: () => void; drop?: () => void } | null>(null)
+const viewport = ref<HTMLElement | null>(null)
+
+/** Every Mandate Order system, across the role pages that each show a subset. */
+const systems = [
+  ...new Set(
+    projectGroups
+      .flatMap((group) => group.projects)
+      .filter((project) => project.id === 'project-mo')
+      .flatMap((project) => project.modules ?? [])
+      .map((module) => module.title),
+  ),
+]
+
+function resetScene() {
+  sceneRef.value?.reset?.()
+  sceneRef.value?.drop?.()
+}
+
+function toFlagship() {
+  const target = document.getElementById('flagship')
+  if (!target) return
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  target.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' })
+}
+
+watch(scene, (id) => (telemetry.scene = id), { immediate: true })
+
+let observer: IntersectionObserver | undefined
+onMounted(() => {
+  if (!viewport.value) return
+  observer = new IntersectionObserver(([entry]) => {
+    telemetry.live = entry?.isIntersecting ?? false
+  })
+  observer.observe(viewport.value)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  telemetry.live = false
 })
 </script>

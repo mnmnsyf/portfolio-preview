@@ -2,11 +2,10 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 export type Theme = 'light' | 'dark'
 
-/** The theme actually showing: an explicit choice, else the system preference. */
+/** The theme actually showing: an explicit choice, else the darkroom default. */
 export function currentTheme(): Theme {
   const chosen = document.documentElement.dataset.theme
-  if (chosen === 'light' || chosen === 'dark') return chosen
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return chosen === 'light' ? 'light' : 'dark'
 }
 
 /**

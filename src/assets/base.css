@@ -1,32 +1,29 @@
 /*
- * Design tokens. Light ("architectural cool grey") is the authored default;
- * dark ("optical darkroom") follows the system unless the visitor picks a
- * theme, which is stored as `data-theme` on <html>.
- * Canvas demos read the --gl-* tokens, so keep colours as plain hex.
+ * Design tokens. Dark ("darkroom": charcoal, warm silver, signal orange) is the
+ * default; light ("industrial warm silver") applies when the visitor picks it,
+ * stored as `data-theme` on <html>. The --gl-* tokens feed the canvas scenes,
+ * so keep those colours as plain hex.
  */
 :root {
-  --bg: #f4f5f7;
-  --bg-inset: #eaecef;
-  --bg-raised: #ffffff;
-  --text: #0d1017;
-  --text-muted: #525a69;
-  --text-faint: #5f6776;
-  --rule: #d9dce2;
-  --rule-strong: #b6bcc6;
-  --accent: #1a4bff;
-  --accent-hover: #0f37d6;
-  --accent-soft: #1a4bff14;
-  --on-accent: #ffffff;
-  --ok: #2f7a4a;
-  --scrim: #0d101733;
-  --palette-bg: #ffffff;
+  --void: #111111;
+  --panel: #181818;
+  --panel-elevated: #222222;
+  --ink: #e8e6e1;
+  --muted: #939089;
+  --line: rgba(232, 230, 225, 0.14);
+  --line-strong: rgba(232, 230, 225, 0.28);
+  --signal: #ff4d00;
+  --signal-soft: rgba(255, 77, 0, 0.16);
+  --signal-hover: #ff6a2b;
+  --on-signal: #111111;
+  --scrim: rgba(0, 0, 0, 0.72);
 
-  --gl-bg: #f4f5f7;
-  --gl-ink: #0d1017;
-  --gl-line: #1a4bff;
-  --gl-accent: #1a4bff;
-  --gl-line-alpha: 0.22;
-  --gl-line-alpha-hover: 0.52;
+  --gl-bg: #111111;
+  --gl-ink: #e8e6e1;
+  --gl-line: #e8e6e1;
+  --gl-accent: #ff4d00;
+  --gl-line-alpha: 0.16;
+  --gl-line-alpha-hover: 0.72;
 
   --font-display: 'Space Grotesk', 'Noto Sans SC', -apple-system, sans-serif;
   --font-body: 'Geist', 'Noto Sans SC', -apple-system, sans-serif;
@@ -49,59 +46,48 @@
   --dur-fast: 140ms;
   --dur: 200ms;
   --dur-slow: 240ms;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --void: #eceae4;
+  --panel: #e2dfd7;
+  --panel-elevated: #f5f3ee;
+  --ink: #141414;
+  --muted: #5a5852;
+  --line: rgba(20, 20, 20, 0.14);
+  --line-strong: rgba(20, 20, 20, 0.28);
+  --signal: #e04300;
+  --signal-soft: rgba(224, 67, 0, 0.12);
+  --signal-hover: #c23a00;
+  --on-signal: #111111;
+  --scrim: rgba(20, 20, 20, 0.5);
+
+  --gl-bg: #eceae4;
+  --gl-ink: #141414;
+  --gl-line: #141414;
+  --gl-accent: #e04300;
+  --gl-line-alpha: 0.18;
+  --gl-line-alpha-hover: 0.72;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #090b10;
-    --bg-inset: #12161f;
-    --bg-raised: #171c28;
-    --text: #f2f4f8;
-    --text-muted: #9aa3b5;
-    --text-faint: #8a93a6;
-    --rule: #1f2532;
-    --rule-strong: #343c4e;
-    --accent: #5c85ff;
-    --accent-hover: #8aa7ff;
-    --accent-soft: #5c85ff1f;
-    --on-accent: #090b10;
-    --ok: #6fcf8f;
-    --scrim: #000000b3;
-    --palette-bg: rgba(14, 18, 26, 0.96);
-    --gl-bg: #090b10;
-    --gl-ink: #f2f4f8;
-    --gl-line: #5c85ff;
-    --gl-accent: #5c85ff;
-    --gl-line-alpha: 0.26;
-    --gl-line-alpha-hover: 0.62;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #090b10;
-  --bg-inset: #12161f;
-  --bg-raised: #171c28;
-  --text: #f2f4f8;
-  --text-muted: #9aa3b5;
-  --text-faint: #8a93a6;
-  --rule: #1f2532;
-  --rule-strong: #343c4e;
-  --accent: #5c85ff;
-  --accent-hover: #8aa7ff;
-  --accent-soft: #5c85ff1f;
-  --on-accent: #090b10;
-  --ok: #6fcf8f;
-  --scrim: #000000b3;
-  --palette-bg: rgba(14, 18, 26, 0.96);
-  --gl-bg: #090b10;
-  --gl-ink: #f2f4f8;
-  --gl-line: #5c85ff;
-  --gl-accent: #5c85ff;
-  --gl-line-alpha: 0.26;
-  --gl-line-alpha-hover: 0.62;
-  color-scheme: dark;
+/* Component-facing aliases, so components never name a theme colour directly. */
+:root {
+  --bg: var(--void);
+  --bg-inset: var(--panel);
+  --bg-raised: var(--panel-elevated);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --text-faint: var(--muted);
+  --rule: var(--line);
+  --rule-strong: var(--line-strong);
+  --accent: var(--signal);
+  --accent-hover: var(--signal-hover);
+  --accent-soft: var(--signal-soft);
+  --on-accent: var(--on-signal);
+  --ok: var(--signal);
+  --palette-bg: var(--panel);
 }
 
 *,
@@ -224,7 +210,7 @@ table,
 }
 
 /* Large Chinese headlines break only at punctuation, never inside a word. */
-:root:lang(zh-CN) :is(.hero-title, .hero-role, .footer-line) {
+:root:lang(zh-CN) :is(.hero-title, .footer-line) {
   word-break: keep-all;
 }
 

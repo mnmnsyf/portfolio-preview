@@ -1,5 +1,17 @@
 <template>
+  <div v-if="bare" class="soft-scene">
+    <canvas
+      ref="canvas"
+      role="img"
+      :aria-label="t('Interactive mass-spring soft body that can be dragged with the pointer')"
+      @pointerdown="onDown"
+      @pointermove="onMove"
+      @pointerup="onUp"
+      @pointercancel="onUp"
+    ></canvas>
+  </div>
   <DemoFrame
+    v-else
     label="Mass-spring soft body · 2D"
     hint="drag any node · flick it into the sphere"
     caption="A small in-browser re-creation of the idea, not the original C++ code: structural, shear and bend springs, constraint-based collisions, and an area-preserving pressure force. Springs colour by strain."
@@ -33,11 +45,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watchEffect } from 'vue'
 import DemoFrame from './DemoFrame.vue'
 import { t } from '@/i18n'
 import { useCanvasLoop } from './useCanvasLoop'
 import { cssColor } from '@/theme'
+import { fpsMeter, telemetry } from '@/viewport'
+
+/**
+ * `bare` renders only the canvas, for the hero viewport: larger lattice,
+ * signal-coloured springs, and readouts sent to the top bar instead of a frame.
+ */
+const props = withDefaults(defineProps<{ bare?: boolean }>(), { bare: false })
+const meter = fpsMeter()
 
 const COLS = 8
 const ROWS = 6
@@ -75,6 +95,13 @@ const pointer = { x: 0, y: 0 }
 
 const idx = (c: number, r: number) => r * COLS + c
 
+/** In the hero the obstacle sits to the right, clear of the headline. */
+function placeSphere(width: number, height: number) {
+  return props.bare
+    ? { x: width * 0.76, y: height * 0.6, r: Math.min(width, height) * 0.14 }
+    : { x: width * 0.62, y: height * 0.72, r: Math.min(width, height) * 0.15 }
+}
+
 function polygonArea() {
   let sum = 0
   for (let i = 0; i < boundary.length; i++) {
@@ -88,8 +115,8 @@ function polygonArea() {
 function build(width: number, height: number) {
   W = width
   H = height
-  spacing = Math.max(12, Math.min(width / 26, 30))
-  sphere = { x: width * 0.62, y: height * 0.72, r: Math.min(width, height) * 0.15 }
+  spacing = Math.max(12, Math.min(width / 26, props.bare ? 36 : 30))
+  sphere = placeSphere(width, height)
   springs = []
   const add = (a: number, b: number, k: number, kind: Spring['kind']) => {
     springs.push({ a, b, rest: 0, k, kind })
@@ -116,7 +143,7 @@ function build(width: number, height: number) {
 
 function drop() {
   // Land on the sphere's shoulder so the first thing a visitor sees is a deformation.
-  const ox = sphere.x - (COLS - 1) * spacing * 0.95
+  const ox = sphere.x - (COLS - 1) * spacing * (props.bare ? 0.55 : 0.95)
   const oy = H * 0.06
   const tilt = 0.18
   for (let r = 0; r < ROWS; r++)
@@ -245,9 +272,10 @@ const { point } = useCanvasLoop(canvas, {
     }
     W = w
     H = h
-    sphere = { x: w * 0.62, y: h * 0.72, r: Math.min(w, h) * 0.15 }
+    sphere = placeSphere(w, h)
   },
-  frame({ ctx, width, height, dt }) {
+  frame({ ctx, width, height, dt, time }) {
+    if (props.bare) meter(time * 1000)
     const h = dt / SUBSTEPS
     for (let s = 0; s < SUBSTEPS; s++) substep(h)
     areaPercent.value = Math.round((polygonArea() / restArea) * 100)
@@ -281,9 +309,9 @@ const { point } = useCanvasLoop(canvas, {
         if (s.kind === 'bend') continue
         const len = Math.hypot(px[s.b]! - px[s.a]!, py[s.b]! - py[s.a]!)
         const strain = Math.min(1, Math.abs(len - s.rest) / s.rest / 0.25)
-        ctx.strokeStyle = strain > 0.08 ? accent : faint
+        ctx.strokeStyle = props.bare || strain > 0.08 ? accent : faint
         ctx.globalAlpha = s.kind === 'shear' ? 0.35 + strain * 0.65 : 0.55 + strain * 0.45
-        ctx.lineWidth = 0.75
+        ctx.lineWidth = props.bare ? 1 : 0.75
         ctx.beginPath()
         ctx.moveTo(px[s.a]!, py[s.a]!)
         ctx.lineTo(px[s.b]!, py[s.b]!)
@@ -295,7 +323,7 @@ const { point } = useCanvasLoop(canvas, {
     ctx.fillStyle = ink
     for (let i = 0; i < COLS * ROWS; i++) {
       ctx.beginPath()
-      ctx.arc(px[i]!, py[i]!, i === grabbed ? 4 : 1.6, 0, Math.PI * 2)
+      ctx.arc(px[i]!, py[i]!, i === grabbed ? 5 : props.bare ? 2.6 : 1.6, 0, Math.PI * 2)
       ctx.fill()
     }
     if (grabbed >= 0) {
@@ -334,4 +362,26 @@ function onMove(event: PointerEvent) {
 function onUp() {
   grabbed = -1
 }
+
+if (props.bare)
+  watchEffect(() => {
+    telemetry.detail = `${particleCount} ${t('nodes')} · ${t('area')} ${areaPercent.value}%`
+  })
+defineExpose({ drop })
 </script>
+
+<style scoped>
+.soft-scene {
+  position: absolute;
+  inset: 0;
+}
+.soft-scene canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.soft-scene canvas:active {
+  cursor: grabbing;
+}
+</style>

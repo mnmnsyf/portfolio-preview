@@ -18,13 +18,13 @@
           <template v-if="item.honors?.length">
             <dt>{{ t('Honors') }}</dt>
             <dd>
-              <span v-for="h in item.honors" :key="h" class="chip">{{ h }}</span>
+              <span v-for="h in item.honors" :key="h" class="item">{{ h }}</span>
             </dd>
           </template>
           <template v-if="item.coursework?.length">
             <dt>{{ t('Coursework') }}</dt>
             <dd>
-              <span v-for="c in item.coursework" :key="c" class="chip">{{ c }}</span>
+              <span v-for="c in item.coursework" :key="c" class="item">{{ c }}</span>
             </dd>
           </template>
         </dl>
@@ -90,19 +90,18 @@ dt {
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--text-faint);
-  padding-top: 5px;
+  padding-top: 2px;
 }
 dd {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  line-height: 1.75;
 }
-.chip {
-  font-size: var(--text-sm);
-  padding: 3px 10px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
+.item {
   color: var(--text-muted);
+}
+.item:not(:last-child)::after {
+  content: ' · ';
+  white-space: pre;
+  color: var(--accent);
 }
 @media (max-width: 860px) {
   .entry {

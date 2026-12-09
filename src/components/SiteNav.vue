@@ -1,13 +1,23 @@
 <template>
   <header class="topbar" :class="{ flush }">
     <div class="topbar-inner">
-      <a href="#/" class="brand" :aria-label="`${t(site.name)} — ${t('back to introduction')}`">
-        <img class="brand-portrait" :src="assetUrl(site.photo.src)" alt="" width="28" height="28" />
-        <span class="brand-name">{{ t(site.name) }}</span>
-      </a>
+      <div class="brand-block">
+        <a
+          href="#/"
+          class="brand"
+          :aria-label="`${t(site.name)} — ${t('back to introduction')}`"
+          :aria-current="active === 'top' ? 'page' : undefined"
+        >
+          <span class="brand-name">{{ t(site.name) }}</span>
+        </a>
+        <span v-if="active === 'top' && telemetry.live" class="nav-telemetry" aria-hidden="true"
+          ><span class="fps">{{ telemetry.fps }} fps</span> · {{ t(sceneNames[telemetry.scene]) }} ·
+          {{ telemetry.detail }}</span
+        >
+      </div>
       <nav ref="nav" class="section-nav" :aria-label="t('Main navigation')">
         <a
-          v-for="(section, index) in sections"
+          v-for="(section, index) in navSections"
           :key="section.id"
           :ref="(el) => (links[index] = el as HTMLElement | null)"
           :href="sectionHref(section.id)"
@@ -78,8 +88,12 @@ import { resumeHref, site, sections } from '@/data/site'
 import { sectionHref, type SectionId } from '@/navigation'
 import { useTheme } from '@/theme'
 import { locale, t, toggleLocale } from '@/i18n'
+import { telemetry } from '@/viewport'
 
 const props = defineProps<{ active: SectionId }>()
+/** The brand returns to the entry page, so the bar lists only the other sections. */
+const navSections = sections.filter((section) => section.id !== 'top')
+const sceneNames = { voronoi: 'voronoi', soft: 'soft body', splat: 'gaussian splat' } as const
 defineEmits<{ 'open-palette': [] }>()
 
 const { theme, toggle } = useTheme()
@@ -87,16 +101,22 @@ const nav = ref<HTMLElement | null>(null)
 const links = ref<(HTMLElement | null)[]>([])
 const indicator = ref<Record<string, string>>({ opacity: '0' })
 const shortcut = ref('Ctrl K')
-/** Flush with the hero canvas until the page scrolls. */
+/** Flush with the live viewport until the page scrolls past it. */
 const scrolled = ref(false)
 const flush = computed(() => props.active === 'top' && !scrolled.value)
-const onScroll = () => (scrolled.value = window.scrollY > 24)
+const onScroll = () => {
+  const header = document.querySelector('.topbar')?.clientHeight ?? 64
+  scrolled.value = window.scrollY > window.innerHeight - header - 8
+}
 
 /** A single underline slides between links instead of each link owning one. */
 function placeIndicator() {
-  const index = sections.findIndex((section) => section.id === props.active)
+  const index = navSections.findIndex((section) => section.id === props.active)
   const link = links.value[index]
-  if (!link) return
+  if (!link) {
+    indicator.value = { opacity: '0' }
+    return
+  }
   const pad = Number.parseFloat(getComputedStyle(link).paddingLeft) || 0
   indicator.value = {
     opacity: '1',

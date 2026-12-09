@@ -25,7 +25,9 @@
           spellcheck="false"
           autocomplete="off"
         />
-        <kbd>Esc</kbd>
+        <button type="button" class="palette-esc" :aria-label="t('Close')" @click="close">
+          Esc
+        </button>
       </div>
       <ul id="palette-results" ref="list" class="palette-results" role="listbox">
         <template v-for="(item, index) in results" :key="item.key">
@@ -246,13 +248,22 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/** Escape closes the palette wherever focus is, even outside the dialog. */
+function onWindowKey(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+  event.preventDefault()
+  close()
+}
+
 let previousFocus: Element | null = null
 onMounted(() => {
+  window.addEventListener('keydown', onWindowKey)
   previousFocus = document.activeElement
   document.documentElement.style.overflow = 'hidden'
   input.value?.focus()
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onWindowKey)
   document.documentElement.style.overflow = ''
   if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true })
 })
@@ -274,7 +285,7 @@ onBeforeUnmount(() => {
   animation: fade var(--dur) var(--ease-out);
 }
 .palette {
-  width: min(620px, 100%);
+  width: min(640px, 100%);
   max-height: 70vh;
   display: flex;
   flex-direction: column;
@@ -321,6 +332,21 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: var(--text-body);
 }
+.palette-esc {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.palette-esc:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
 .palette-search input::placeholder {
   color: var(--text-faint);
 }
@@ -348,10 +374,9 @@ onBeforeUnmount(() => {
 .palette-item.active {
   background: var(--bg-inset);
 }
+/* Long project titles wrap instead of being cut off. */
 .palette-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
 }
 .palette-title mark {
   background: none;
@@ -362,7 +387,7 @@ onBeforeUnmount(() => {
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--text-faint);
-  max-width: 220px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

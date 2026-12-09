@@ -256,16 +256,18 @@ function close() {
   color: var(--text-muted);
 }
 .p-stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 0;
   margin-top: 18px;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
-.p-stack li + li::before {
-  content: '·';
-  margin: 0 0.6em;
+.p-stack li {
+  display: inline;
+  white-space: nowrap;
+}
+/* Separators trail each item, so a wrapped line never starts with a dot. */
+.p-stack li:not(:last-child)::after {
+  content: ' · ';
+  white-space: pre;
   color: var(--accent);
 }
 
@@ -435,16 +437,18 @@ function close() {
   color: var(--text);
 }
 .h-tags {
-  display: flex;
-  flex-wrap: wrap;
+  display: block;
   margin-top: 2px;
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--text-muted);
 }
-.h-tags span + span::before {
-  content: '·';
-  margin: 0 0.5em;
+.h-tags span {
+  white-space: nowrap;
+}
+.h-tags span:not(:last-child)::after {
+  content: ' · ';
+  white-space: pre;
   color: var(--accent);
 }
 .module-tags {

@@ -1,18 +1,16 @@
 <template>
   <div ref="host" class="voronoi-field" :class="{ ready, fallback }">
     <canvas ref="canvas" aria-hidden="true"></canvas>
-    <div class="field-hud" aria-hidden="true">
-      <span>Voronoi · WebGL2</span>
-      <span>{{ count }} sites</span>
-      <span>{{ fps }} fps</span>
-      <span>res {{ scaleLabel }}×</span>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { readColor } from '@/theme'
+import { fpsMeter, telemetry } from '@/viewport'
+import { t } from '@/i18n'
+
+const meter = fpsMeter()
 
 /*
  * A live Voronoi partition drawn per pixel in a fragment shader. Sites drift
@@ -30,9 +28,11 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const fallback = ref(false)
 const count = ref(0)
-const fps = ref(60)
 const scale = ref(1)
-const scaleLabel = computed(() => scale.value.toFixed(2))
+// Telemetry for the top bar: site count in the reader's language.
+watchEffect(() => {
+  telemetry.detail = `${count.value} ${t('sites')}`
+})
 
 const VERT = `#version 300 es
 in vec2 aPos;
@@ -87,13 +87,16 @@ void main() {
   float focus = uMouseOn * exp(-md * md / (2.0 * radius * radius));
 
   float h = hash(float(nearest) + 1.0);
-  vec3 col = mix(uBg, uInk, 0.01 + 0.025 * h);
-  if (nearest == uMouseCell) col = mix(col, uAccent, 0.09 * uMouseOn);
+  vec3 col = mix(uBg, uInk, 0.008 + 0.02 * h);
+  // The cell under the pointer lights up in the signal colour.
+  float hot = nearest == uMouseCell ? uMouseOn : 0.0;
+  col = mix(col, uAccent, 0.1 * hot);
 
-  // Cell boundaries: accent at a theme-set opacity, brightening around the pointer.
-  float w = (0.6 + 0.9 * focus) * uPx;
+  // Cell boundaries: a quiet ink line, signal-coloured around the pointer's cell.
+  float lift = max(hot, focus * 0.35);
+  float w = (0.7 + 0.9 * lift) * uPx;
   float line = 1.0 - smoothstep(w - 0.5, w + 0.8, edge);
-  col = mix(col, mix(uLine, uAccent, focus), line * mix(uLineAlpha.x, uLineAlpha.y, focus));
+  col = mix(col, mix(uLine, uAccent, lift), line * mix(uLineAlpha.x, uLineAlpha.y, lift));
 
   // Click feedback: a ring expanding from the new site.
   if (uClick.z < 1.2) {
@@ -108,17 +111,17 @@ void main() {
   float sd = sqrt(d1);
   float r = sd / (16.0 * uPx);
   float toInt = 0.5 - abs(fract(r) - 0.5);
-  float ring = (1.0 - smoothstep(0.0, fwidth(r) * 1.3, toInt)) * focus * 0.38;
+  float ring = (1.0 - smoothstep(0.0, fwidth(r) * 1.3, toInt)) * focus * hot * 0.22;
   col = mix(col, uAccent, ring);
 
   // Site nodes: a solid core with a soft halo so they read in both themes.
   float site = 1.0 - smoothstep(1.8 * uPx, 2.8 * uPx, sd);
   float halo = (1.0 - smoothstep(2.8 * uPx, 9.0 * uPx, sd)) * 0.16;
-  col = mix(col, uAccent, halo * (0.6 + focus));
-  col = mix(col, mix(uInk, uAccent, 0.55 + 0.45 * focus), site * 0.92);
+  col = mix(col, uAccent, halo * (0.3 + focus));
+  col = mix(col, mix(uInk, uAccent, hot), site * 0.85);
 
-  float fade = smoothstep(0.62, 1.0, p.y / uRes.y);
-  col = mix(col, uBg, fade * 0.8);
+  float fade = smoothstep(0.72, 1.0, p.y / uRes.y);
+  col = mix(col, uBg, fade * 0.55);
 
   col += (hash(dot(p, vec2(12.9898, 78.233)) + fract(uTime)) - 0.5) * 0.022;
   outColor = vec4(col, 1.0);
@@ -383,12 +386,12 @@ function frame(t: number) {
   const dt = Math.min((t - (last || t)) / 1000, 1 / 20)
   if (last) frameTimes.push(t - last)
   last = t
+  meter(t)
   mouse.on += (mouse.target - mouse.on) * Math.min(1, dt * 6)
   step(t, dt)
   draw(t)
   if (t - lastAdapt > 1000 && frameTimes.length > 10) {
     const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length
-    fps.value = Math.round(1000 / avg)
     const old = scale.value
     if (avg > 21 && scale.value > 0.5) scale.value = Math.max(0.5, scale.value - 0.15)
     else if (avg < 14 && scale.value < 1) scale.value = Math.min(1, scale.value + 0.1)
@@ -444,6 +447,13 @@ function onMotionChange() {
   reducedMotion = motionQuery?.matches ?? false
   updateRunning()
 }
+
+/** Scatter a fresh set of sites. */
+function reset() {
+  seed(width < 700 ? 22 : 40)
+  draw(performance.now())
+}
+defineExpose({ reset })
 
 onMounted(() => {
   if (!canvas.value || !host.value) return
@@ -514,30 +524,6 @@ canvas {
   display: none;
 }
 .fallback {
-  background-image:
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
-}
-.field-hud {
-  position: absolute;
-  right: var(--gutter);
-  top: calc(var(--header-h) + 18px);
-  display: flex;
-  gap: 16px;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  pointer-events: none;
-  font-variant-numeric: tabular-nums;
-}
-.fallback .field-hud {
-  display: none;
-}
-@media (max-width: 760px) {
-  .field-hud {
-    display: none;
-  }
+  background: var(--bg);
 }
 </style>
