@@ -41,13 +41,13 @@ export const highlightCards: Record<string, HighlightCard[]> = {
     },
   ],
   'path-tracing-denoising': [
-    { title: 'UE5 training-data pipeline', tags: ['Data pipeline', 'Unreal Engine 5', 'C++'] },
+    { title: 'RT_Demo: live comparison plugin in UE5', tags: ['Data pipeline', 'Unreal Engine 5', 'C++'] },
     {
       title: 'Baselines and benchmarking harness',
       tags: ['SVGF', 'DLSS Ray Reconstruction', 'Benchmarking'],
     },
     {
-      title: 'Neural denoiser training (in progress)',
+      title: 'Neural denoiser training and results',
       tags: ['PyTorch', 'Deep learning', 'Temporal stability'],
     },
   ],

@@ -13,6 +13,11 @@ export const news: NewsItem[] = [
     links: [{ label: 'itch.io', href: 'https://fionashe.itch.io/k42defence' }],
   },
   {
+    date: 'Oct 2026',
+    text: 'Joined fAIshion.ai as an AI full-stack engineer, leading the pose-control overhaul of its fashion image pipeline.',
+    links: [{ label: 'fAIshion.ai', href: 'https://faishion.ai/' }],
+  },
+  {
     date: 'Sep 2026',
     text: 'ArticulateArena: A Metric for Articulated Kinematics is on arXiv. Co-first author; contributions to joint-motion metric development and multi-model evaluation.',
     links: [
@@ -27,7 +32,7 @@ export const news: NewsItem[] = [
   },
   {
     date: 'Jun 2026',
-    text: 'Joined the Artificial Intelligence & Visual Computing Lab at UCLA as a research assistant, advised by Prof. Chenfanfu Jiang, working on end-to-end texture generation and data augmentation for multi-part 3D assets.',
+    text: 'Joined the Artificial Intelligence & Visual Computing Lab at UCLA as a research collaborator, advised by Prof. Chenfanfu Jiang, working on joint-motion metrics and evaluation for articulated 3D assets.',
     links: [{ label: 'AIVC Lab', href: 'https://www.math.ucla.edu/aivc/' }],
   },
   {

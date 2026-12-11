@@ -5,7 +5,7 @@ export const education: Education[] = [
     school: 'University of Southern California',
     href: 'https://www.usc.edu/',
     degree: 'M.S. Computer Science',
-    period: 'Jan 2026 – May 2027 (expected)',
+    period: 'Jan 2026 – Dec 2027 (expected)',
     location: 'Los Angeles, CA',
     focus: 'Graphics track',
     coursework: [
@@ -18,7 +18,7 @@ export const education: Education[] = [
   {
     school: 'Chengdu University of Information Technology',
     href: 'https://www.cuit.edu.cn/',
-    degree: 'B.Eng., School of Computer Science',
+    degree: 'B.Eng. in Digital Media Technology',
     period: '2020 – 2024',
     location: 'Chengdu, China',
     honors: [

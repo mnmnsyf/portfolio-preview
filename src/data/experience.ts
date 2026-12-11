@@ -2,8 +2,21 @@ import type { Experience } from './types'
 
 export const experience: Experience[] = [
   {
+    org: 'fAIshion.ai',
+    role: 'AI Full-Stack Engineer',
+    links: [{ label: 'fAIshion.ai', href: 'https://faishion.ai/' }],
+    period: 'Oct 2026 – Present',
+    location: 'Remote',
+    bullets: [
+      'Led the pose-control redesign: replaced noisy ControlNet skeletons with SAM 3D Body mannequin renders and an editable 3D rig, so background and clothing no longer interfere with the pose.',
+      'Prototyped and benchmarked 10+ pose-transfer approaches in an LLM-assisted ComfyUI workflow. Qwen-Image 2.1, conditioned on the model image, pose reference and mannequin render together, gave the best pose accuracy and production stability.',
+      'Built a training-free garment-fidelity repair system that pairs frozen models with deterministic geometry, fixing sub-5px defects with no collateral pixel drift in live multi-brand production.',
+      'Integrated Gemini, Qwen-Image and DeepSeek as interchangeable engines in an end-to-end pipeline for styling, image generation, quality control and repair, orchestrated by a ChatOps agent.',
+    ],
+  },
+  {
     org: 'Artificial Intelligence & Visual Computing Lab, UCLA',
-    role: 'Research Assistant',
+    role: 'Research Collaborator',
     links: [
       { label: 'AIVC Lab', href: 'https://www.math.ucla.edu/aivc/' },
       { label: 'ArticulateArena paper', href: 'https://arxiv.org/abs/2609.33931' },

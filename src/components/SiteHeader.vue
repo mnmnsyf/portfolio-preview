@@ -182,10 +182,10 @@ const scenes: {
 ]
 
 const facts = [
-  { label: 'Now', text: 'Research · UCLA AIVC Lab' },
-  { label: 'Study', text: 'M.S. CS · USC, May 2027' },
+  { label: 'Now', text: 'fAIshion.ai · UCLA AIVC Lab' },
+  { label: 'Study', text: 'M.S. CS · USC, Dec 2027' },
   { label: 'Algorithms', text: 'ICPC silver medalist' },
-  { label: 'Open to', text: '2027 full-time SDE roles' },
+  { label: 'Open to', text: '2027 internships · graphics & engine' },
 ]
 const email = navLinks.find((link) => link.icon === 'mail')?.href ?? ''
 

@@ -29,10 +29,10 @@ const components = {
 }
 /** At-a-glance facts, also shown under the name on the home page. */
 const facts = [
-  { label: 'Now', text: 'Research · UCLA AIVC Lab' },
-  { label: 'Study', text: 'M.S. CS · USC, May 2027' },
+  { label: 'Now', text: 'fAIshion.ai · UCLA AIVC Lab' },
+  { label: 'Study', text: 'M.S. CS · USC, Dec 2027' },
   { label: 'Algorithms', text: 'ICPC silver medalist' },
-  { label: 'Open to', text: '2027 full-time SDE roles' },
+  { label: 'Open to', text: '2027 internships · graphics & engine' },
 ]
 const parts = aboutParts.map((part) => ({ ...part, component: components[part.id] }))
 </script>

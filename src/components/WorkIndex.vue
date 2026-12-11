@@ -63,9 +63,9 @@ const items = [
     size: '',
   },
   {
-    title: 'Path Tracing Denoising',
-    summary: 'UE5 training data and a PyTorch denoiser for low-sample path tracing',
-    kind: 'UE5 · PyTorch · ongoing',
+    title: 'Ray Repair',
+    summary: 'Neural denoisers for low-sample path tracing, compared live in UE5',
+    kind: 'UE5 · PyTorch · course project',
     year: '2026',
     href: '#/graphics/path-tracing-denoising',
     image: '/denoising-workflow.svg',

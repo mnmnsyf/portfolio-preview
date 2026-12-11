@@ -30,13 +30,13 @@ export const zh: Record<string, string> = {
 
   // Entry page
   Now: '现在',
-  'Research · UCLA AIVC Lab': '科研 · UCLA AIVC 实验室',
+  'fAIshion.ai · UCLA AIVC Lab': 'fAIshion.ai · UCLA AIVC 实验室',
   Study: '学业',
-  'M.S. CS · USC, May 2027': 'USC 计算机硕士 · 2027 年 5 月毕业',
+  'M.S. CS · USC, Dec 2027': 'USC 计算机硕士 · 2027 年 12 月毕业',
   Algorithms: '算法',
   'ICPC silver medalist': 'ICPC 银牌',
   'Open to': '求职意向',
-  '2027 full-time SDE roles': '2027 年游戏开发全职岗位',
+  '2027 internships · graphics & engine': '2027 年实习 · 图形与引擎方向',
   'Selected work': '精选作品',
   'Get in touch': '联系我',
   About: '关于我',
@@ -52,8 +52,8 @@ export const zh: Record<string, string> = {
     '我是一名游戏开发，主要写对性能要求高的 C++ 系统。做过已上线策略游戏里的图算法和空间算法，也做过给开发者用的 SDK 和工具。',
   'At <a href="https://www.digisky.com/" target="_blank" rel="noopener">Chengdu Digital Sky</a> (intern to full-time, two-plus years) I owned eight production systems for <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a>, now on Steam Early Access: pathfinding for 2,000+ agents, spatial indexing, a data-driven skill system, and the input and UI frameworks.':
     '我在<a href="https://www.digisky.com/" target="_blank" rel="noopener">成都数字天空</a>的两年多里（实习转正），负责 <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a> 的八个线上系统，包括支撑 2,000+ 单位的寻路、空间索引、数据驱动的技能系统，以及输入和 UI 框架。游戏目前已在 Steam 开启抢先体验。',
-  '<strong>Seeking 2027 full-time roles in C++ software systems, backend and infrastructure, and performance engineering.</strong> M.S. in Computer Science at <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a>, May 2027 (current course: CSCI 566 Deep Learning). ICPC medalist; research assistant at UCLA\'s <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC Lab</a> and co-first author of <a href="#/research/articulatearena">ArticulateArena</a>. Recently: an <a href="#/engine/angle-graphics-sdk">ANGLE-based .NET graphics SDK</a> and <a href="#/graphics/path-tracing-denoising">deep learning for path-tracing denoising</a> in PyTorch.':
-    '<strong>正在找 2027 年的游戏开发全职岗位，偏 C++ 游戏系统、引擎与工具、性能优化方向。</strong>目前在 <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a> 读计算机硕士，2027 年 5 月毕业（这学期在上 CSCI 566 深度学习）。拿过 ICPC 奖牌；在 UCLA <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC 实验室</a>做研究助理，是 <a href="#/research/articulatearena">ArticulateArena</a> 的共同一作。最近在做基于 ANGLE 的 <a href="#/engine/angle-graphics-sdk">.NET 图形 SDK</a>，以及用 PyTorch 做<a href="#/graphics/path-tracing-denoising">路径追踪的深度学习降噪</a>。',
+  '<strong>Seeking 2027 internships in graphics, rendering and simulation, and game engine programming.</strong> M.S. in Computer Science at <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a>, Dec 2027 (current course: CSCI 566 Deep Learning). AI full-stack engineer at <a href="https://faishion.ai/" target="_blank" rel="noopener">fAIshion.ai</a>. ICPC medalist; research collaborator at UCLA\'s <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC Lab</a> and co-first author of <a href="#/research/articulatearena">ArticulateArena</a>. Recently: an <a href="#/engine/angle-graphics-sdk">ANGLE-based .NET graphics SDK</a> and <a href="#/graphics/path-tracing-denoising">Ray Repair</a>, neural denoising for path tracing in UE5 and PyTorch.':
+    '<strong>正在找 2027 年的实习，方向是图形渲染与仿真、游戏引擎开发。</strong>目前在 <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a> 读计算机硕士，2027 年 12 月毕业（这学期在上 CSCI 566 深度学习）。目前在 <a href="https://faishion.ai/" target="_blank" rel="noopener">fAIshion.ai</a> 做 AI 全栈工程师。拿过 ICPC 奖牌；在 UCLA <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC 实验室</a>参与科研合作，是 <a href="#/research/articulatearena">ArticulateArena</a> 的共同一作。最近在做基于 ANGLE 的 <a href="#/engine/angle-graphics-sdk">.NET 图形 SDK</a>，以及 <a href="#/graphics/path-tracing-denoising">Ray Repair</a>：在 UE5 和 PyTorch 里做路径追踪的神经网络降噪。',
   'Software Engineer · C++ Systems, Performance & Tooling': '游戏开发 · C++ 系统、性能与工具',
 
   // Stat strip
@@ -68,12 +68,12 @@ export const zh: Record<string, string> = {
 
   // Work index
   'Research · co-first author': '科研 · 共同一作',
-  'UE5 · PyTorch · ongoing': 'UE5 · PyTorch · 进行中',
+  'UE5 · PyTorch · course project': 'UE5 · PyTorch · 课程项目',
   'Mass-Spring Soft Body': '质点弹簧软体',
   'Simulation · live demo': '仿真 · 在线演示',
   'Inverse Kinematics & Skinning': '逆向运动学与蒙皮',
   'Animation · live demo': '动画 · 在线演示',
-  'Path Tracing Denoising': '路径追踪降噪',
+  'Ray Repair': 'Ray Repair 神经降噪',
   'ANGLE Graphics SDK': 'ANGLE 图形 SDK',
   'CesiumJS Gaussian Splats': 'CesiumJS 高斯点云',
   'Open source · WebGL 2 / GLSL': '开源 · WebGL 2 / GLSL',
@@ -83,8 +83,8 @@ export const zh: Record<string, string> = {
     '用关节带来的运动来评估铰接物体',
   'Native C++ EGL bridge to managed OpenGL ES APIs for .NET':
     '原生 C++ EGL 桥接到 .NET 托管 OpenGL ES API',
-  'UE5 training data and a PyTorch denoiser for low-sample path tracing':
-    'UE5 训练数据采集与 PyTorch 降噪器，面向低采样路径追踪',
+  'Neural denoisers for low-sample path tracing, compared live in UE5':
+    '面向低采样路径追踪的神经网络降噪器，在 UE5 里实时对比',
   'Spring lattice with constraint-based collisions, Euler and RK4':
     '弹簧网格、基于约束的碰撞、Euler 与 RK4 积分',
   'Jacobian IK through automatic differentiation, with mesh skinning':
@@ -199,11 +199,12 @@ export const zh: Record<string, string> = {
   'Oct 2022': '2022 年 10 月',
   'Aug 2022': '2022 年 8 月',
   'Jul 2022': '2022 年 7 月',
-  'Jan 2026 – May 2027 (expected)': '2026 年 1 月 – 2027 年 5 月（预计）',
+  'Jan 2026 – Dec 2027 (expected)': '2026 年 1 月 – 2027 年 12 月（预计）',
   'Jun 2026 – Present': '2026 年 6 月 – 至今',
   'Sep 2023 – Dec 2025': '2023 年 9 月 – 2025 年 12 月',
   'Sep 2020 – Jun 2023': '2020 年 9 月 – 2023 年 6 月',
-  'Sep 2026 – Present': '2026 年 9 月 – 至今',
+  'Oct 2026 – Present': '2026 年 10 月 – 至今',
+  'Oct 2026': '2026 年 10 月',
   'Jan – May 2026': '2026 年 1 月 – 5 月',
   'Nov – Dec 2025': '2025 年 11 月 – 12 月',
   'Spring 2026': '2026 年春季',
@@ -218,8 +219,10 @@ export const zh: Record<string, string> = {
   'Project & demos': '项目主页与演示',
   'Mandate Order — the game I worked on as a C++ software engineer — launched in Steam Early Access on August 12.':
     '参与开发的 Mandate Order 于 8 月 12 日在 Steam 开启抢先体验。',
-  'Joined the Artificial Intelligence & Visual Computing Lab at UCLA as a research assistant, advised by Prof. Chenfanfu Jiang, working on end-to-end texture generation and data augmentation for multi-part 3D assets.':
-    '加入 UCLA 人工智能与视觉计算实验室做研究助理，导师是蒋陈凡夫教授，方向是多部件 3D 资产的端到端纹理生成和数据增强。',
+  'Joined the Artificial Intelligence & Visual Computing Lab at UCLA as a research collaborator, advised by Prof. Chenfanfu Jiang, working on joint-motion metrics and evaluation for articulated 3D assets.':
+    '以科研合作者身份加入 UCLA 人工智能与视觉计算实验室，导师是蒋陈凡夫教授，做铰接 3D 资产的关节运动度量和评测。',
+  'Joined fAIshion.ai as an AI full-stack engineer, leading the pose-control overhaul of its fashion image pipeline.':
+    '加入 fAIshion.ai 做 AI 全栈工程师，主导服装图像管线的姿态控制重构。',
   'AIVC Lab': 'AIVC 实验室',
   'Finished the spring semester at USC: engine subsystems and a natural-language shader authoring tool in PrimeEngine, plus motion capture interpolation, inverse kinematics with skinning, and a mass-spring simulation.':
     'USC 春季学期结束。这学期在 PrimeEngine 里做了几个引擎子系统，和一个用自然语言写 shader 的工具；另外还做了动捕插值、IK 与蒙皮、质点弹簧仿真。',
@@ -276,7 +279,7 @@ export const zh: Record<string, string> = {
   'CSCI 566: Deep Learning and Its Applications (in progress)':
     'CSCI 566：深度学习及其应用（在修）',
   'Chengdu University of Information Technology': '成都信息工程大学',
-  'B.Eng., School of Computer Science': '工学学士，计算机学院',
+  'B.Eng. in Digital Media Technology': '工学学士，数字媒体技术专业',
   'National Scholarship: 1st in program (2023)': '国家奖学金：专业第一（2023）',
   'University Merit Scholarship: Highest Tier (2021 & 2022)':
     '校级优秀奖学金：最高等级（2021、2022）',
@@ -292,7 +295,17 @@ export const zh: Record<string, string> = {
 
   // ── Experience ───────────────────────────────────────────────
   'Artificial Intelligence & Visual Computing Lab, UCLA': 'UCLA 人工智能与视觉计算实验室',
-  'Research Assistant': '研究助理',
+  'Research Collaborator': '科研合作者',
+  'AI Full-Stack Engineer': 'AI 全栈工程师',
+  Remote: '远程',
+  'Led the pose-control redesign: replaced noisy ControlNet skeletons with SAM 3D Body mannequin renders and an editable 3D rig, so background and clothing no longer interfere with the pose.':
+    '主导姿态控制方案的重构：用 SAM 3D Body 人台渲染和可编辑的 3D 骨架替换噪声大的 ControlNet 骨骼图，背景和服装不再干扰姿态。',
+  'Prototyped and benchmarked 10+ pose-transfer approaches in an LLM-assisted ComfyUI workflow. Qwen-Image 2.1, conditioned on the model image, pose reference and mannequin render together, gave the best pose accuracy and production stability.':
+    '在 LLM 辅助的 ComfyUI 工作流里搭原型并对比了 10 多种姿态迁移方案。Qwen-Image 2.1 同时以模特图、姿态参考和人台渲染为条件时，姿态精度和生产稳定性最好。',
+  'Built a training-free garment-fidelity repair system that pairs frozen models with deterministic geometry, fixing sub-5px defects with no collateral pixel drift in live multi-brand production.':
+    '做了一套免训练的服装保真修复系统，把冻结模型和确定性几何结合起来，在多品牌的线上生产中修复 5px 以下的瑕疵，周围像素零漂移。',
+  'Integrated Gemini, Qwen-Image and DeepSeek as interchangeable engines in an end-to-end pipeline for styling, image generation, quality control and repair, orchestrated by a ChatOps agent.':
+    '把 Gemini、Qwen-Image 和 DeepSeek 接成可互换的引擎，组成从搭配、出图、质检到修复的端到端管线，由一个 ChatOps agent 调度。',
   'ArticulateArena paper': 'ArticulateArena 论文',
   'Prof. Chenfanfu Jiang': '蒋陈凡夫教授',
   'Co-first author of ArticulateArena: A Metric for Articulated Kinematics, available on arXiv.':
@@ -397,26 +410,31 @@ export const zh: Record<string, string> = {
 
   // Path tracing denoising
   'Pipeline overview': '流程概览',
-  'Path Tracing Denoising with Deep Learning': '基于深度学习的路径追踪降噪',
-  'Personal project · In progress': '个人项目 · 进行中',
-  'An ongoing deep-learning project combining UE5 training-data collection, PyTorch neural denoiser training, and baseline comparisons to study reconstruction quality and temporal stability in low-sample-count path tracing.':
-    '正在做的深度学习项目：用 UE5 采集训练数据，用 PyTorch 训练神经网络降噪器，再和基线方法对比，研究低采样路径追踪下的重建质量和时间稳定性。',
-  'Built an Unreal Engine 5 data collection pipeline to prepare path-traced rendering data for neural denoiser training.':
-    '搭建 UE5 数据采集管线，为降噪器训练准备路径追踪渲染数据。',
+  'Ray Repair: Neural Denoising for Path-Traced Rendering': 'Ray Repair：路径追踪渲染的神经网络降噪',
+  'USC CSCI 566 · Team project': 'USC CSCI 566 · 团队项目',
+  'Fall 2026': '2026 年秋季',
+  'Neural denoisers for low-sample path tracing, trained in PyTorch and compared live against SVGF inside Unreal Engine 5.':
+    '面向低采样路径追踪的神经网络降噪器，用 PyTorch 训练，在 Unreal Engine 5 里和 SVGF 实时对比。',
+  '+2.25 dB PSNR over SVGF on held-out Imidera frames (18.05 vs. 15.80 dB)':
+    '在留出的 Imidera 帧上 PSNR 比 SVGF 高 2.25 dB（18.05 对 15.80 dB）',
+  'Mean UE5 frame time cut from 107.3 to 48.4 ms at 1080p by running nb-Direct at 640 × 360':
+    '1080p 下以 640 × 360 运行 nb-Direct，UE5 平均帧时间从 107.3 ms 降到 48.4 ms',
+  'Built RT_Demo, a UE5 plugin that switches denoisers live, replays a fixed camera path and compares each output with a high-sample reference. It also captures the UE5 renders used for fine-tuning.':
+    '做了 RT_Demo 这个 UE5 插件：可以实时切换降噪器，按固定镜头路径回放，并把每种输出和高采样参考图对比。微调用的 UE5 渲染数据也由它采集。',
   'Implemented an SVGF denoising baseline and integrated NVIDIA DLSS Ray Reconstruction into a comparative benchmarking pipeline.':
     '实现 SVGF 降噪基线，并把 NVIDIA DLSS Ray Reconstruction 接进对比测试流程。',
-  'Currently training a neural denoiser in PyTorch to investigate reconstruction quality and temporal stability at low sample counts. The project is ongoing; measured results will be added as experiments are completed.':
-    '目前在用 PyTorch 训练神经网络降噪器，看低采样下的重建质量和时间稳定性。项目还在进行中，实验跑完会补上结果。',
-  'Personal project, started September 2026. Neural denoiser training and evaluation are ongoing.':
-    '个人项目，2026 年 9 月开始，降噪器的训练和评测还在进行中。',
+  'The team trained neural denoisers on NoiseBase and fine-tuned them on UE5 renders. On held-out Imidera frames our nb-Direct model beat SVGF by 2.25 dB PSNR, and in the 1080p Room benchmark, running it at 640 × 360 brought mean frame time from 107.3 to 48.4 ms, rendering included, compared with full-resolution inference.':
+    '团队先在 NoiseBase 上训练降噪器，再用 UE5 渲染数据微调。在留出的 Imidera 帧上，我们的 nb-Direct 模型 PSNR 比 SVGF 高 2.25 dB；在 1080p 的 Room 测试里，以 640 × 360 运行它，和全分辨率推理相比，平均帧时间（含渲染）从 107.3 ms 降到 48.4 ms。',
+  'Team project for USC CSCI 566, Fall 2026. I built the RT_Demo plugin and the SVGF baseline; the model results are the team’s.':
+    'USC CSCI 566 的团队项目，2026 年秋季。RT_Demo 插件和 SVGF 基线由我完成，模型结果属于整个团队。',
   'UE5 rendering data feeding baseline comparison and neural denoiser training, evaluated for quality and temporal stability':
     'UE5 渲染数据用于基线对比和神经网络降噪器训练，并评估质量和时间稳定性',
-  'Project workflow; neural denoiser training is still in progress.':
-    '项目流程。降噪器还在训练中。',
-  'UE5 training-data pipeline': 'UE5 训练数据管线',
+  'Project workflow: UE5 renders feed the baseline comparison and neural denoiser training.':
+    '项目流程：UE5 渲染数据用于基线对比和神经网络降噪器训练。',
+  'RT_Demo: live comparison plugin in UE5': 'RT_Demo：UE5 实时对比插件',
   'Data pipeline': '数据管线',
   'Baselines and benchmarking harness': '基线与基准测试框架',
-  'Neural denoiser training (in progress)': '神经网络降噪器训练（进行中）',
+  'Neural denoiser training and results': '神经网络降噪器训练与结果',
   'Temporal stability': '时间稳定性',
 
   // Engine subsystems

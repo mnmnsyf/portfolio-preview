@@ -33,25 +33,29 @@ const engineRendering: Project[] = [
   {
     id: 'path-tracing-denoising',
     links: [{ label: 'Pipeline overview', href: '/denoising-workflow.svg' }],
-    title: 'Path Tracing Denoising with Deep Learning',
-    role: 'Personal project · In progress',
-    period: 'Sep 2026 – Present',
+    title: 'Ray Repair: Neural Denoising for Path-Traced Rendering',
+    role: 'USC CSCI 566 · Team project',
+    period: 'Fall 2026',
     tech: ['C++', 'Unreal Engine 5', 'Deep Learning', 'PyTorch', 'SVGF', 'DLSS Ray Reconstruction'],
     summary:
-      'An ongoing deep-learning project combining UE5 training-data collection, PyTorch neural denoiser training, and baseline comparisons to study reconstruction quality and temporal stability in low-sample-count path tracing.',
-    body: [
-      'Built an Unreal Engine 5 data collection pipeline to prepare path-traced rendering data for neural denoiser training.',
-      'Implemented an SVGF denoising baseline and integrated NVIDIA DLSS Ray Reconstruction into a comparative benchmarking pipeline.',
-      'Currently training a neural denoiser in PyTorch to investigate reconstruction quality and temporal stability at low sample counts. The project is ongoing; measured results will be added as experiments are completed.',
+      'Neural denoisers for low-sample path tracing, trained in PyTorch and compared live against SVGF inside Unreal Engine 5.',
+    metrics: [
+      '+2.25 dB PSNR over SVGF on held-out Imidera frames (18.05 vs. 15.80 dB)',
+      'Mean UE5 frame time cut from 107.3 to 48.4 ms at 1080p by running nb-Direct at 640 × 360',
     ],
-    note: 'Personal project, started September 2026. Neural denoiser training and evaluation are ongoing.',
+    body: [
+      'Built RT_Demo, a UE5 plugin that switches denoisers live, replays a fixed camera path and compares each output with a high-sample reference. It also captures the UE5 renders used for fine-tuning.',
+      'Implemented an SVGF denoising baseline and integrated NVIDIA DLSS Ray Reconstruction into a comparative benchmarking pipeline.',
+      'The team trained neural denoisers on NoiseBase and fine-tuned them on UE5 renders. On held-out Imidera frames our nb-Direct model beat SVGF by 2.25 dB PSNR, and in the 1080p Room benchmark, running it at 640 × 360 brought mean frame time from 107.3 to 48.4 ms, rendering included, compared with full-resolution inference.',
+    ],
+    note: 'Team project for USC CSCI 566, Fall 2026. I built the RT_Demo plugin and the SVGF baseline; the model results are the team’s.',
     mediaColumns: 1,
     media: [
       {
         kind: 'image',
         src: '/denoising-workflow.svg',
         alt: 'UE5 rendering data feeding baseline comparison and neural denoiser training, evaluated for quality and temporal stability',
-        caption: 'Project workflow; neural denoiser training is still in progress.',
+        caption: 'Project workflow: UE5 renders feed the baseline comparison and neural denoiser training.',
       },
     ],
   },
