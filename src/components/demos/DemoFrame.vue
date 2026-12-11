@@ -61,12 +61,7 @@ defineProps<{ label: string; hint: string; caption: string }>()
 .demo-stage {
   position: relative;
   aspect-ratio: 16 / 8;
-  /* Restrained engineering reference lines, only inside the stage. */
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--rule) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--rule) 70%, transparent) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: -1px -1px;
+  background: var(--bg-inset);
 }
 .demo-stage :deep(canvas) {
   width: 100%;

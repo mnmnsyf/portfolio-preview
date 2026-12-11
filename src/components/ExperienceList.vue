@@ -91,7 +91,7 @@ const items = computed(() => localize(experience))
   display: grid;
   gap: 10px;
   color: var(--text-muted);
-  max-width: 70ch;
+  max-width: var(--measure);
 }
 .bullets li {
   position: relative;

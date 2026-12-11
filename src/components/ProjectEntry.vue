@@ -6,7 +6,7 @@
         <span v-if="p.role">{{ p.role }}</span>
         <span v-if="demo" class="live-badge">{{ t('Live demo') }}</span>
       </p>
-      <h3 class="p-title">{{ p.title }}</h3>
+      <component :is="`h${level}`" class="p-title">{{ p.title }}</component>
       <p class="p-summary">{{ p.summary }}</p>
       <ul class="p-stack" :aria-label="t('Technologies')">
         <li v-for="tech in p.tech" :key="tech">{{ tech }}</li>
@@ -56,7 +56,7 @@
       :class="{ solo: !figures.length }"
     >
       <section v-if="figures.length" class="p-results">
-        <h4 class="spec-label">{{ t('Results') }}</h4>
+        <component :is="sub" class="spec-label">{{ t('Results') }}</component>
         <ul>
           <li v-for="item in figures" :key="item.text">
             <strong v-if="item.figure" class="figure">{{ item.figure }}</strong>
@@ -65,9 +65,9 @@
         </ul>
       </section>
       <section v-if="highlights.length" class="p-highlights">
-        <h4 class="spec-label">
+        <component :is="sub" class="spec-label">
           {{ t(p.modules?.length ? 'Systems I owned' : 'What I built') }}
-        </h4>
+        </component>
         <ol>
           <li v-for="item in highlights" :key="item.target">
             <button type="button" class="highlight" @click="openAt(item.target)">
@@ -99,7 +99,7 @@
       <div class="p-notes-clip">
         <div class="p-notes-inner">
           <section v-if="p.body?.length" class="notes-block">
-            <h4 class="spec-label">{{ t('Write-up') }}</h4>
+            <component :is="sub" class="spec-label">{{ t('Write-up') }}</component>
             <div class="writeup" :class="{ 'has-illustration': p.illustration }">
               <div class="prose notes-prose">
                 <p v-for="(paragraph, i) in p.body" :id="`${p.id}-p${i}`" :key="i" tabindex="-1">
@@ -110,7 +110,7 @@
             </div>
           </section>
           <section v-if="isMandateOrder && p.media?.length" class="notes-block">
-            <h4 class="spec-label">{{ t('Concept art') }}</h4>
+            <component :is="sub" class="spec-label">{{ t('Concept art') }}</component>
             <MediaGrid :items="p.media" :columns="p.mediaColumns" />
           </section>
           <section
@@ -121,7 +121,7 @@
             tabindex="-1"
           >
             <div class="module-head">
-              <h4>{{ module.title }}</h4>
+              <component :is="sub">{{ module.title }}</component>
               <p v-if="highlights[i]?.tags?.length" class="h-tags module-tags">
                 <span v-for="tag in highlights[i]!.tags" :key="tag">{{ tag }}</span>
               </p>
@@ -179,7 +179,11 @@ const demos: Record<string, Component> = {
   'ik-skinning': lazyDemo(() => import('./demos/IkChain.vue')),
 }
 
-const props = defineProps<{ project: Project; index?: number }>()
+const props = withDefaults(defineProps<{ project: Project; index?: number; level?: 2 | 3 }>(), {
+  level: 3,
+})
+/** Headings follow the page outline: h2 on a page with no section heading above, else h3. */
+const sub = computed(() => `h${props.level + 1}`)
 /** The project as shown, in the current language. */
 const p = computed(() => localize(props.project))
 const demo = computed(() => demos[props.project.id])
@@ -250,7 +254,7 @@ function close() {
 }
 .p-summary {
   margin-top: 20px;
-  max-width: 62ch;
+  max-width: var(--measure);
   font-size: var(--text-body);
   line-height: 1.6;
   color: var(--text-muted);
@@ -261,7 +265,7 @@ function close() {
   color: var(--text-muted);
 }
 .p-stack li {
-  display: inline;
+  display: inline-block;
   white-space: nowrap;
 }
 /* Separators trail each item, so a wrapped line never starts with a dot. */
@@ -444,6 +448,7 @@ function close() {
   color: var(--text-muted);
 }
 .h-tags span {
+  display: inline-block;
   white-space: nowrap;
 }
 .h-tags span:not(:last-child)::after {
@@ -519,7 +524,7 @@ function close() {
 .notes-prose {
   font-size: var(--text-body);
   color: var(--text-muted);
-  max-width: 72ch;
+  max-width: var(--measure);
 }
 .notes-prose p:target,
 .notes-prose p:focus {
@@ -542,7 +547,7 @@ function close() {
   align-items: baseline;
   margin-bottom: 16px;
 }
-.module-head h4 {
+.module-head :is(h4, h5) {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--text-heading);
@@ -609,7 +614,7 @@ function close() {
   .p-notes-inner {
     padding: 24px 18px 20px;
   }
-  .module-head h4 {
+  .module-head :is(h4, h5) {
     font-size: var(--text-heading);
   }
 }

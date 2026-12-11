@@ -19,5 +19,15 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
+/** 1% of the layout width without the scrollbar, for full-bleed sections. */
+function measureViewport() {
+  document.documentElement.style.setProperty(
+    '--vw',
+    `${document.documentElement.clientWidth / 100}px`,
+  )
+}
+measureViewport()
+window.addEventListener('resize', measureViewport)
+
 initLocale()
 createApp(App).directive('reveal', reveal).mount('#app')

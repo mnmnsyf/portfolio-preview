@@ -54,15 +54,18 @@ const group = computed(() => projectGroups.find((g) => g.id === props.module.pro
   scroll-margin-top: calc(var(--header-h) + 24px);
 }
 .skill-line {
-  max-width: 65ch;
+  max-width: var(--measure);
   font-size: var(--text-body);
   line-height: 1.8;
   color: var(--text-muted);
 }
 .skill {
+  /* Inline blocks give the line a break point between skills. */
+  display: inline-block;
   white-space: nowrap;
 }
 .sep {
+  margin: 0 0.4em 0 0.3em;
   color: var(--accent);
 }
 @media (max-width: 860px) {

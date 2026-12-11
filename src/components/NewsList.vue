@@ -42,7 +42,7 @@ const items = computed(() => localize(news))
 .body p {
   font-size: var(--text-body);
   line-height: 1.6;
-  max-width: 62ch;
+  max-width: var(--measure);
 }
 .body .link-row {
   margin-top: 12px;

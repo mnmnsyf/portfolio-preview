@@ -377,7 +377,7 @@
 }
 .prose {
   line-height: 1.7;
-  max-width: 65ch;
+  max-width: var(--measure);
 }
 .caption {
   font-size: var(--text-sm);
@@ -396,7 +396,8 @@
 /* ---------- Entry: live viewport ---------- */
 .viewport {
   position: relative;
-  margin-inline: calc(50% - 50vw);
+  /* Full bleed; --vw excludes the scrollbar, unlike 1vw. */
+  margin-inline: calc(50% - 50 * var(--vw, 1vw));
   min-height: 100dvh;
   display: grid;
   isolation: isolate;
@@ -442,8 +443,8 @@
   max-width: 16ch;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.75rem, 6.6vw, 5.25rem);
-  line-height: 0.94;
+  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+  line-height: 0.96;
   letter-spacing: var(--display-tracking);
   margin-left: -0.04em;
   animation: rise-in var(--dur-slow) var(--ease-out) both;
@@ -551,7 +552,7 @@
   grid-column: 1 / -1;
 }
 .flagship-text {
-  max-width: 60ch;
+  max-width: var(--measure);
   color: var(--text-muted);
 }
 .flagship-grid {

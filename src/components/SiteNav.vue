@@ -2,11 +2,7 @@
   <header class="topbar" :class="{ flush }">
     <div class="topbar-inner">
       <div class="brand-block">
-        <a
-          href="#/"
-          class="brand"
-          :aria-label="`${t(site.name)} — ${t('back to introduction')}`"
-        >
+        <a href="#/" class="brand" :aria-label="`${t(site.name)} — ${t('back to introduction')}`">
           <img
             class="brand-portrait"
             :src="assetUrl(site.photo.src)"

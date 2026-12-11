@@ -838,7 +838,8 @@ export const zh: Record<string, string> = {
   'Reset camera': '重置视角',
   'Move the pointer to push the cells; click or tap to add a site.':
     '移动指针推开细胞，点击或轻触可以加一个站点。',
-  'Grab a jello and throw it; click empty space to drop another.': '抓起果冻甩出去，点击空白处再掉一块。',
+  'Grab a jello and throw it; click empty space to drop another.':
+    '抓起果冻甩出去，点击空白处再掉一块。',
   'Jello drop test: mass-spring soft bodies slide down a ramp, glance off a sphere and float in a tank':
     '果冻掉落测试：质点弹簧软体滑下斜面，擦过球体，最后浮在水槽里',
   jellos: '块果冻',

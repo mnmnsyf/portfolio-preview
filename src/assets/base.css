@@ -38,6 +38,8 @@
   --text-title: clamp(2.5rem, 5.4vw, 4.25rem);
   --text-figure: clamp(2.5rem, 4.6vw, 3.75rem);
 
+  /* Comfortable reading measure: about 75 characters of Geist at body size. */
+  --measure: 56ch;
   --page: 1280px;
   --gutter: 40px;
   --header-h: 64px;
@@ -221,4 +223,16 @@ table,
   font-size: clamp(2.25rem, 7.4vw, 6.4rem);
   line-height: 1.12;
   letter-spacing: 0;
+}
+
+/* Avoid one-word last lines in running text. */
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+figcaption,
+.bullets > li {
+  max-width: var(--measure);
 }

@@ -28,7 +28,7 @@
               :title="t('Research')"
               heading-tag="h1"
             >
-              <ProjectEntry :project="articulateArena" />
+              <ProjectEntry :project="articulateArena" :level="2" />
             </SectionBlock>
             <SectionBlock
               v-else-if="route.section === 'about'"
