@@ -523,6 +523,66 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+/* Hero variant under review: bolder. The headline at full display strength,
+   the scene captioned with the project it comes from, one row of controls. */
+.viewport[data-hero='bolder'] .stage-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 48px;
+}
+.viewport[data-hero='bolder'] .hero-title {
+  grid-column: 1 / -1;
+  max-width: none;
+  font-size: clamp(2.75rem, 7.4vw, 6rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+.viewport[data-hero='bolder'] .hero-role {
+  margin-top: 32px;
+}
+.viewport[data-hero='bolder'] .hero-actions {
+  margin-top: 0;
+  justify-self: end;
+}
+.scene-proof {
+  align-self: flex-end;
+  margin-bottom: auto;
+  font-size: var(--text-sm);
+}
+.dock-hint {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .viewport[data-hero='bolder'] .stage-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viewport[data-hero='bolder'] .hero-actions {
+    margin-top: 28px;
+    justify-self: start;
+  }
+  .scene-proof {
+    align-self: flex-start;
+  }
+  .dock-hint {
+    margin-left: 0;
+  }
+}
+
+/* Hero variant under review: overdrive. The headline is drawn as Gaussian
+   splats (SplatTitle.vue); the DOM text stays for selection and screen readers. */
+.viewport[data-hero='overdrive'] .hero-title {
+  animation: none;
+}
+.stage-copy.is-splat .hero-title {
+  color: transparent;
+}
+.stage-copy.is-splat .hero-title::selection,
+.stage-copy.is-splat .hero-title *::selection {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
 /* On touch screens the copy takes touches so the page can still be scrolled over the scene. */
 @media (pointer: coarse) {
   .viewport-inner {

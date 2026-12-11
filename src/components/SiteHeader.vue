@@ -1,15 +1,23 @@
 <template>
   <div id="top" class="entry">
-    <header ref="viewport" class="viewport" :data-scene="scene">
+    <header ref="viewport" class="viewport" :data-scene="scene" :data-hero="variant">
       <div class="scene-layer">
         <VoronoiField v-if="scene === 'voronoi'" ref="sceneRef" />
         <JelloPlayground v-else-if="scene === 'soft'" ref="sceneRef" />
         <SplatScene v-else ref="sceneRef" />
       </div>
       <div class="viewport-shade" aria-hidden="true"></div>
+      <SplatTitle
+        v-if="variant === 'overdrive'"
+        :host="viewport"
+        @ready="(ok) => (splatTitle = ok)"
+      />
 
       <div class="viewport-inner">
-        <div class="stage-copy">
+        <a v-if="variant === 'bolder'" class="text-link scene-proof" :href="current.proofHref">
+          {{ t(current.proof) }} <span aria-hidden="true">→</span>
+        </a>
+        <div class="stage-copy" :class="{ 'is-splat': splatTitle }">
           <h1 v-if="locale === 'zh'" class="hero-title">
             游戏开发、高性能 C++ 系统、图形学与物理仿真。
           </h1>
@@ -29,7 +37,7 @@
             <button type="button" class="button button-primary" @click="toFlagship">
               {{ t('Explore flagship work') }} <span aria-hidden="true">→</span>
             </button>
-            <p class="hero-hint">{{ t(current.hint) }}</p>
+            <p v-if="variant !== 'bolder'" class="hero-hint">{{ t(current.hint) }}</p>
           </div>
         </div>
 
@@ -49,6 +57,7 @@
           <button type="button" class="dock-reset" @click="resetScene">
             {{ t(current.reset) }}
           </button>
+          <p v-if="variant === 'bolder'" class="hero-hint dock-hint">{{ t(current.hint) }}</p>
         </div>
       </div>
     </header>
@@ -115,6 +124,7 @@ import ScreenshotCarousel from './ScreenshotCarousel.vue'
 import StatStrip from './StatStrip.vue'
 import WorkIndex from './WorkIndex.vue'
 import VoronoiField from './demos/VoronoiField.vue'
+import SplatTitle from './demos/SplatTitle.vue'
 
 // Scene chunks load on demand; a failed chunk leaves the viewport empty, not broken.
 const JelloPlayground = defineAsyncComponent({
@@ -126,24 +136,48 @@ const SplatScene = defineAsyncComponent({
   onError: (_error, _retry, fail) => fail(),
 })
 
-const scenes: { id: SceneId; label: string; reset: string; hint: string }[] = [
+/**
+ * Hero variants under review, picked with ?hero=bolder or ?hero=overdrive.
+ * Without the parameter the page shows the current hero.
+ */
+type HeroVariant = 'current' | 'bolder' | 'overdrive'
+const requested =
+  typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('hero')
+const variant: HeroVariant =
+  requested === 'bolder' || requested === 'overdrive' ? requested : 'current'
+const splatTitle = ref(false)
+
+const scenes: {
+  id: SceneId
+  label: string
+  reset: string
+  hint: string
+  proof: string
+  proofHref: string
+}[] = [
   {
     id: 'voronoi',
     label: 'Voronoi field',
     reset: 'Reset field',
     hint: 'Move the pointer to push the cells; click or tap to add a site.',
+    proof: 'Voronoi land partitioning, shipped in Mandate Order',
+    proofHref: '#/engine/project-mo',
   },
   {
     id: 'soft',
     label: 'Soft body 2D',
     reset: 'Drop again',
     hint: 'Grab a jello and throw it; click empty space to drop another.',
+    proof: 'Mass-spring soft bodies, from my jello simulation',
+    proofHref: '#/graphics/jello-simulation',
   },
   {
     id: 'splat',
     label: 'Gaussian splats',
     reset: 'Reset camera',
     hint: 'Drag to orbit the splat cloud.',
+    proof: 'Gaussian splatting, the subject of my CesiumJS work',
+    proofHref: '#/graphics/cesium-stochastic-splats',
   },
 ]
 

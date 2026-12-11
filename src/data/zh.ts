@@ -844,6 +844,10 @@ export const zh: Record<string, string> = {
     '果冻掉落测试：质点弹簧软体滑下斜面，擦过球体，最后浮在水槽里',
   jellos: '块果冻',
   'Drag to orbit the splat cloud.': '拖拽可以绕着点云旋转。',
+  'Voronoi land partitioning, shipped in Mandate Order':
+    'Voronoi 地块划分，已在 Mandate Order 中上线',
+  'Mass-spring soft bodies, from my jello simulation': '质点弹簧软体，来自我的果冻仿真项目',
+  'Gaussian splatting, the subject of my CesiumJS work': '高斯泼溅，也是我在 CesiumJS 中做的工作',
   'Rotating cloud of anisotropic Gaussian splats that can be orbited by dragging':
     '可拖拽旋转的各向异性高斯泼溅点云',
   'soft body': '软体',
