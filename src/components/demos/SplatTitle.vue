@@ -195,7 +195,7 @@ function sample(assemble: boolean) {
 
   const img = g.getImageData(0, 0, off.width, off.height).data
   // Han strokes are thinner than Latin stems, so they need a finer grid to stay legible.
-  step = Math.max(2, Math.round(fontSize / (locale.value === 'zh' ? 34 : 22)))
+  step = Math.min(4, Math.max(2, Math.round(fontSize / (locale.value === 'zh' ? 34 : 26))))
   let points: number[] = []
   for (;;) {
     points = []

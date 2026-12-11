@@ -149,7 +149,8 @@ test('carousel navigation wraps and pauses automatic changes for interaction and
 
 test('Entry and role pages render as separate sections, with no separate Projects page', async () => {
   const entryHtml = pages.get('top')
-  assert.ok(entryHtml.includes('C++ systems for games, graphics and'))
+  assert.ok(entryHtml.includes('class="hero-title">Fiona She</h1>'))
+  assert.ok(entryHtml.includes('Software engineer building <span class="nowrap">high-performance</span>'))
   assert.ok(!entryHtml.includes('<article id="project-mo"'))
   assert.ok(!sections.some((section) => section.id === 'projects'))
   for (const role of ['engine', 'gameplay']) {
@@ -337,7 +338,7 @@ test('Chinese version translates the site and presents Fiona as a game developer
     for (const { section, project } of roleProjects)
       zhProjects.set(`${section}/${project.id}`, await renderPage(`#/${section}/${project.id}`))
     const entry = zhPages.get('top')
-    assert.ok(entry.includes('游戏开发、高性能 C++ 系统、图形学与物理仿真。'))
+    assert.ok(entry.includes('游戏开发、高性能 <em>C++ 系统</em>、<em>图形学</em>、<em>物理仿真</em>。'))
     assert.ok(entry.includes('佘泳霏'))
     assert.ok(entry.includes('游戏开发'))
     assert.match(entry, /class="lang-switch"[^>]*aria-checked="true"/)

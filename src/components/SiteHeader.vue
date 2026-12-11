@@ -18,25 +18,25 @@
           {{ t(current.proof) }} <span aria-hidden="true">→</span>
         </a>
         <div class="stage-copy" :class="{ 'is-splat': splatTitle }">
-          <h1 v-if="locale === 'zh'" class="hero-title">
-            游戏开发、高性能 C++ 系统、图形学与物理仿真。
-          </h1>
-          <h1 v-else class="hero-title">
-            I build <span class="nowrap">real-time</span> C++ systems for games, graphics and
-            simulation.
-          </h1>
+          <h1 class="hero-title">{{ t(site.name) }}</h1>
           <p v-if="locale === 'zh'" class="hero-role">
-            {{ t(site.name) }}。在 Steam 已上线的 Mandate Order 中负责 8 个生产系统；USC
-            计算机科学硕士在读，寻找 2027 年全职机会。
+            游戏开发、高性能 <em>C++ 系统</em>、<em>图形学</em>、<em>物理仿真</em>。
           </p>
           <p v-else class="hero-role">
-            {{ site.name }}. Eight production systems shipped in Mandate Order on Steam; M.S. CS at
-            USC, open to 2027 full-time roles.
+            Software engineer building <span class="nowrap">high-performance</span>{{ ' ' }}
+            <em>C++ systems</em>, <em>tools</em> &amp; <em>simulation</em>.
           </p>
+          <dl class="hero-facts">
+            <div v-for="fact in facts" :key="fact.label">
+              <dt>{{ t(fact.label) }}</dt>
+              <dd>{{ t(fact.text) }}</dd>
+            </div>
+          </dl>
           <div class="hero-actions">
             <button type="button" class="button button-primary" @click="toFlagship">
               {{ t('Explore flagship work') }} <span aria-hidden="true">→</span>
             </button>
+            <a class="button" :href="email">{{ t('Get in touch') }}</a>
             <p v-if="variant !== 'bolder'" class="hero-hint">{{ t(current.hint) }}</p>
           </div>
         </div>
@@ -115,7 +115,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { site } from '@/data/site'
+import { navLinks, site } from '@/data/site'
 import { projectGroups } from '@/data/projects'
 import { locale, t } from '@/i18n'
 import { telemetry, type SceneId } from '@/viewport'
@@ -180,6 +180,14 @@ const scenes: {
     proofHref: '#/graphics/cesium-stochastic-splats',
   },
 ]
+
+const facts = [
+  { label: 'Now', text: 'Research · UCLA AIVC Lab' },
+  { label: 'Study', text: 'M.S. CS · USC, May 2027' },
+  { label: 'Algorithms', text: 'ICPC silver medalist' },
+  { label: 'Open to', text: '2027 full-time SDE roles' },
+]
+const email = navLinks.find((link) => link.icon === 'mail')?.href ?? ''
 
 const scene = ref<SceneId>('voronoi')
 const current = computed(() => scenes.find((item) => item.id === scene.value)!)

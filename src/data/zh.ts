@@ -38,6 +38,7 @@ export const zh: Record<string, string> = {
   'Open to': '求职意向',
   '2027 full-time SDE roles': '2027 年游戏开发全职岗位',
   'Selected work': '精选作品',
+  'Get in touch': '联系我',
   About: '关于我',
   Shipped: '已上线',
   'Mandate Order featured screenshots': 'Mandate Order 精选截图',

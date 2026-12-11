@@ -27,7 +27,7 @@ const components = {
   awards: AwardList,
   news: NewsList,
 }
-/** At-a-glance facts that used to sit under the home page headline. */
+/** At-a-glance facts, also shown under the name on the home page. */
 const facts = [
   { label: 'Now', text: 'Research · UCLA AIVC Lab' },
   { label: 'Study', text: 'M.S. CS · USC, May 2027' },
