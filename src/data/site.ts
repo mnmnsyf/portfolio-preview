@@ -9,7 +9,7 @@ export interface NavLink {
 /** Public identity and recruiting information. */
 export const site = {
   name: 'Fiona She',
-  roleLine: 'Software Engineer · C++ Systems, Performance & Tooling',
+  roleLine: 'Graphics Engineer · Rendering, Simulation & C++ Engine Systems',
   photo: { src: '/portrait.jpg', alt: 'Fiona She' },
 
   /**
@@ -18,8 +18,9 @@ export const site = {
    * no external or user input reaches this field.
    */
   bio: [
-    `I'm a software engineer who builds performance-critical C++ systems, from graph and
-     spatial algorithms in a shipped real-time strategy game to developer-facing SDKs and tools.`,
+    `I'm a graphics engineer working on rendering, simulation and the real-time C++ systems
+     underneath, from Gaussian splatting in CesiumJS and neural denoising in UE5 to a shipped
+     real-time strategy game.`,
     `At
      <a href="https://www.digisky.com/" target="_blank" rel="noopener">Chengdu Digital Sky</a>
      (intern to full-time, two-plus years) I owned eight production systems for

@@ -20,11 +20,11 @@
         <div class="stage-copy" :class="{ 'is-splat': splatTitle }">
           <h1 class="hero-title">{{ t(site.name) }}</h1>
           <p v-if="locale === 'zh'" class="hero-role">
-            游戏开发、高性能 <em>C++ 系统</em>、<em>图形学</em>、<em>物理仿真</em>。
+            图形与游戏开发：<em>渲染</em>、<em>物理仿真</em>、高性能 <em>C++ 引擎系统</em>。
           </p>
           <p v-else class="hero-role">
-            Software engineer building <span class="nowrap">high-performance</span>{{ ' ' }}
-            <em>C++ systems</em>, <em>tools</em> &amp; <em>simulation</em>.
+            Graphics engineer building <em>rendering</em>, <em>simulation</em>{{ ' ' }}
+            &amp; <span class="nowrap">real-time</span> <em>C++ engine systems</em>.
           </p>
           <dl class="hero-facts">
             <div v-for="fact in facts" :key="fact.label">

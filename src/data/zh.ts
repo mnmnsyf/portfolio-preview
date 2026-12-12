@@ -48,13 +48,13 @@ export const zh: Record<string, string> = {
   'Inside the systems': '看看具体做了什么',
 
   // Bio (authored HTML)
-  "I'm a software engineer who builds performance-critical C++ systems, from graph and spatial algorithms in a shipped real-time strategy game to developer-facing SDKs and tools.":
-    '我是一名游戏开发，主要写对性能要求高的 C++ 系统。做过已上线策略游戏里的图算法和空间算法，也做过给开发者用的 SDK 和工具。',
+  "I'm a graphics engineer working on rendering, simulation and the real-time C++ systems underneath, from Gaussian splatting in CesiumJS and neural denoising in UE5 to a shipped real-time strategy game.":
+    '我做图形与游戏开发，关注渲染、物理仿真和底层的实时 C++ 系统：从 CesiumJS 里的高斯泼溅、UE5 里的神经网络降噪，到已上线的策略游戏。',
   'At <a href="https://www.digisky.com/" target="_blank" rel="noopener">Chengdu Digital Sky</a> (intern to full-time, two-plus years) I owned eight production systems for <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a>, now on Steam Early Access: pathfinding for 2,000+ agents, spatial indexing, a data-driven skill system, and the input and UI frameworks.':
     '我在<a href="https://www.digisky.com/" target="_blank" rel="noopener">成都数字天空</a>的两年多里（实习转正），负责 <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a> 的八个线上系统，包括支撑 2,000+ 单位的寻路、空间索引、数据驱动的技能系统，以及输入和 UI 框架。游戏目前已在 Steam 开启抢先体验。',
   '<strong>Seeking 2027 internships in graphics, rendering and simulation, and game engine programming.</strong> M.S. in Computer Science at <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a>, Dec 2027 (current course: CSCI 566 Deep Learning). AI full-stack engineer at <a href="https://faishion.ai/" target="_blank" rel="noopener">fAIshion.ai</a>. ICPC medalist; research collaborator at UCLA\'s <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC Lab</a> and co-first author of <a href="#/research/articulatearena">ArticulateArena</a>. Recently: an <a href="#/engine/angle-graphics-sdk">ANGLE-based .NET graphics SDK</a> and <a href="#/graphics/path-tracing-denoising">Ray Repair</a>, neural denoising for path tracing in UE5 and PyTorch.':
     '<strong>正在找 2027 年的实习，方向是图形渲染与仿真、游戏引擎开发。</strong>目前在 <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a> 读计算机硕士，2027 年 12 月毕业（这学期在上 CSCI 566 深度学习）。目前在 <a href="https://faishion.ai/" target="_blank" rel="noopener">fAIshion.ai</a> 做 AI 全栈工程师。拿过 ICPC 奖牌；在 UCLA <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC 实验室</a>参与科研合作，是 <a href="#/research/articulatearena">ArticulateArena</a> 的共同一作。最近在做基于 ANGLE 的 <a href="#/engine/angle-graphics-sdk">.NET 图形 SDK</a>，以及 <a href="#/graphics/path-tracing-denoising">Ray Repair</a>：在 UE5 和 PyTorch 里做路径追踪的神经网络降噪。',
-  'Software Engineer · C++ Systems, Performance & Tooling': '游戏开发 · C++ 系统、性能与工具',
+  'Graphics Engineer · Rendering, Simulation & C++ Engine Systems': '图形与游戏开发 · 渲染、仿真与 C++ 引擎系统',
 
   // Stat strip
   'production systems owned in a shipped UE5 game': '个我负责的线上系统，来自已上线的 UE5 项目',
