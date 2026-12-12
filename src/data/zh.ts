@@ -54,7 +54,8 @@ export const zh: Record<string, string> = {
     '我在<a href="https://www.digisky.com/" target="_blank" rel="noopener">成都数字天空</a>的两年多里（实习转正），负责 <a href="https://www.digisky.com/product/mo" target="_blank" rel="noopener">Mandate Order</a> 的八个线上系统，包括支撑 2,000+ 单位的寻路、空间索引、数据驱动的技能系统，以及输入和 UI 框架。游戏目前已在 Steam 开启抢先体验。',
   '<strong>Seeking 2027 internships in graphics, rendering and simulation, and game engine programming.</strong> M.S. in Computer Science at <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a>, Dec 2027 (current course: CSCI 566 Deep Learning). AI full-stack engineer at <a href="https://faishion.ai/" target="_blank" rel="noopener">fAIshion.ai</a>. ICPC medalist; research collaborator at UCLA\'s <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC Lab</a> and co-first author of <a href="#/research/articulatearena">ArticulateArena</a>. Recently: an <a href="#/engine/angle-graphics-sdk">ANGLE-based .NET graphics SDK</a> and <a href="#/graphics/path-tracing-denoising">Ray Repair</a>, neural denoising for path tracing in UE5 and PyTorch.':
     '<strong>正在找 2027 年的实习，方向是图形渲染与仿真、游戏引擎开发。</strong>目前在 <a href="https://www.usc.edu/" target="_blank" rel="noopener">USC</a> 读计算机硕士，2027 年 12 月毕业（这学期在上 CSCI 566 深度学习）。目前在 <a href="https://faishion.ai/" target="_blank" rel="noopener">fAIshion.ai</a> 做 AI 全栈工程师。拿过 ICPC 奖牌；在 UCLA <a href="https://www.math.ucla.edu/aivc/" target="_blank" rel="noopener">AIVC 实验室</a>参与科研合作，是 <a href="#/research/articulatearena">ArticulateArena</a> 的共同一作。最近在做基于 ANGLE 的 <a href="#/engine/angle-graphics-sdk">.NET 图形 SDK</a>，以及 <a href="#/graphics/path-tracing-denoising">Ray Repair</a>：在 UE5 和 PyTorch 里做路径追踪的神经网络降噪。',
-  'Graphics Engineer · Rendering, Simulation & C++ Engine Systems': '图形与游戏开发 · 渲染、仿真与 C++ 引擎系统',
+  'Graphics Engineer · Rendering, Simulation & C++ Engine Systems':
+    '图形与游戏开发 · 渲染、仿真与 C++ 引擎系统',
 
   // Stat strip
   'production systems owned in a shipped UE5 game': '个我负责的线上系统，来自已上线的 UE5 项目',
@@ -169,6 +170,19 @@ export const zh: Record<string, string> = {
     '在浏览器里用二维方式复现了求解器的结构，不是原来的 C++ 代码：阻尼最小二乘 Δθ = Jᵀ(JJᵀ + λ²I)⁻¹e，每个关节的步长有上限；也可以切到雅可比转置法对比。把目标拖到够不着的地方，能看到有阻尼时关节链依然很稳。',
   'Interactive inverse kinematics chain following the pointer': '跟随鼠标的交互式逆向运动学关节链',
   'Damped LS': '阻尼最小二乘',
+  'Stochastic splats · progressive accumulation': '随机高斯泼溅 · 渐进累积',
+  'drag the frame count · switch between progressive and TAA':
+    '拖动帧数 · 在渐进累积和 TAA 之间切换',
+  'A small CPU re-creation of the idea, not the CesiumJS code: each frame keeps every splat with probability equal to its opacity and depth-tests the survivors, so a single frame is noisy but its average equals sorted alpha blending. Progressive takes a plain 1/N mean and keeps converging; a fixed-weight TAA blend levels off. The error is measured against the sorted render.':
+    '这是在 CPU 上做的小型复现，不是 CesiumJS 的代码：每一帧按不透明度的概率保留每个泼溅，再对保留下来的做深度测试，所以单帧很噪，但多帧平均就等于排序后的 alpha 混合。渐进模式做的是简单的 1/N 平均，会一直收敛；固定权重的 TAA 混合到一定程度就不再变好。误差都是和排序渲染结果对比得出的。',
+  'Gaussian splats rendered stochastically, averaged over the chosen number of frames':
+    '随机渲染的高斯泼溅，按所选帧数取平均',
+  'sorted reference': '排序参考图',
+  frames: '帧',
+  'Progressive 1/N': '渐进 1/N',
+  'Fixed-weight TAA': '固定权重 TAA',
+  Frames: '帧数',
+  'Hold for sorted': '按住看排序结果',
   'Mass-spring soft body · 2D': '质点弹簧软体 · 二维',
   'drag any node · flick it into the sphere': '拖动任意节点 · 把它甩向圆球',
   'A small in-browser re-creation of the idea, not the original C++ code: structural, shear and bend springs, constraint-based collisions, and an area-preserving pressure force. Springs colour by strain.':
@@ -410,7 +424,8 @@ export const zh: Record<string, string> = {
 
   // Path tracing denoising
   'Pipeline overview': '流程概览',
-  'Ray Repair: Neural Denoising for Path-Traced Rendering': 'Ray Repair：路径追踪渲染的神经网络降噪',
+  'Ray Repair: Neural Denoising for Path-Traced Rendering':
+    'Ray Repair：路径追踪渲染的神经网络降噪',
   'USC CSCI 566 · Team project': 'USC CSCI 566 · 团队项目',
   'Fall 2026': '2026 年秋季',
   'Neural denoisers for low-sample path tracing, trained in PyTorch and compared live against SVGF inside Unreal Engine 5.':

@@ -118,30 +118,53 @@
             :id="`${p.id}-m${i}`"
             :key="module.title"
             class="notes-block module"
+            :class="{ expanded: openModule === i }"
             tabindex="-1"
           >
-            <div class="module-head">
-              <component :is="sub">{{ module.title }}</component>
-              <p v-if="highlights[i]?.tags?.length" class="h-tags module-tags">
-                <span v-for="tag in highlights[i]!.tags" :key="tag">{{ tag }}</span>
-              </p>
-            </div>
-            <IllustrationFigure
-              v-if="module.illustration"
-              :illustration="module.illustration"
-              class="module-illustration"
-            />
-            <div class="module-grid" :class="{ stacked: module.mediaColumns === 1 }">
-              <div class="prose notes-prose">
-                <p v-for="(paragraph, p) in module.body" :key="p">{{ paragraph }}</p>
-                <ModuleResults v-if="module.results?.length" :results="module.results" />
+            <component :is="sub" class="module-heading">
+              <button
+                :id="`${p.id}-m${i}-head`"
+                type="button"
+                class="module-head"
+                :aria-expanded="openModule === i"
+                :aria-controls="`${p.id}-m${i}-panel`"
+                @click="toggleModule(i)"
+              >
+                <span class="module-title">{{ module.title }}</span>
+                <span v-if="highlights[i]?.tags?.length" class="h-tags module-tags">
+                  <span v-for="tag in highlights[i]!.tags" :key="tag">{{ tag }}</span>
+                </span>
+                <span class="module-chevron" aria-hidden="true"></span>
+              </button>
+            </component>
+            <div
+              :id="`${p.id}-m${i}-panel`"
+              class="module-panel"
+              role="region"
+              :aria-labelledby="`${p.id}-m${i}-head`"
+              :inert="openModule !== i"
+            >
+              <div class="module-panel-clip">
+                <div class="module-panel-inner">
+                  <IllustrationFigure
+                    v-if="module.illustration"
+                    :illustration="module.illustration"
+                    class="module-illustration"
+                  />
+                  <div class="module-grid" :class="{ stacked: module.mediaColumns === 1 }">
+                    <div class="prose notes-prose">
+                      <p v-for="(paragraph, k) in module.body" :key="k">{{ paragraph }}</p>
+                      <ModuleResults v-if="module.results?.length" :results="module.results" />
+                    </div>
+                    <VariantToggle v-if="module.variants?.length" :variants="module.variants" />
+                    <MediaGrid
+                      v-else-if="module.media?.length"
+                      :items="module.media"
+                      :columns="module.mediaColumns ?? 1"
+                    />
+                  </div>
+                </div>
               </div>
-              <VariantToggle v-if="module.variants?.length" :variants="module.variants" />
-              <MediaGrid
-                v-else-if="module.media?.length"
-                :items="module.media"
-                :columns="module.mediaColumns ?? 1"
-              />
             </div>
           </section>
           <p v-if="p.note" class="project-note">{{ p.note }}</p>
@@ -177,6 +200,7 @@ const lazyDemo = (loader: () => Promise<{ default: Component }>) =>
 const demos: Record<string, Component> = {
   'jello-simulation': lazyDemo(() => import('./demos/SpringLattice.vue')),
   'ik-skinning': lazyDemo(() => import('./demos/IkChain.vue')),
+  'cesium-stochastic-splats': lazyDemo(() => import('./demos/SplatConvergence.vue')),
 }
 
 const props = withDefaults(defineProps<{ project: Project; index?: number; level?: 2 | 3 }>(), {
@@ -196,6 +220,17 @@ const figures = computed(() =>
 )
 // Notes start expanded so the full technical write-up is visible; the toggle collapses them.
 const open = ref(true)
+/** System write-ups behave as an accordion: one open at a time, the first by default. */
+const openModule = ref<number | null>(0)
+function toggleModule(i: number) {
+  openModule.value = openModule.value === i ? null : i
+  if (openModule.value !== i) return
+  // A long write-up above may have just collapsed; keep the opened one in view.
+  window.setTimeout(() => {
+    const el = document.getElementById(`${props.project.id}-m${i}`)
+    if (el && el.getBoundingClientRect().top < 72) scrollToElement(el)
+  }, 300)
+}
 
 function scrollToElement(el: HTMLElement) {
   const header =
@@ -211,6 +246,8 @@ function toggle() {
 }
 async function openAt(target: string) {
   open.value = true
+  const module = target.match(/-m(\d+)$/)
+  if (module) openModule.value = Number(module[1])
   await nextTick()
   const el = document.getElementById(target)
   if (!el) return
@@ -540,18 +577,90 @@ function close() {
   margin-bottom: 22px;
   max-width: 880px;
 }
+/* System write-ups as an accordion. The open item sits on a tinted panel. */
+.notes-block + .notes-block.module {
+  padding-top: 0;
+  border-top: 0;
+}
+.notes-block.module + .notes-block.module {
+  margin-top: 6px;
+}
+.notes-block.module {
+  margin-inline: -20px;
+  border-radius: 12px;
+  transition: background-color var(--dur) var(--ease-out);
+}
+.notes-block.module.expanded {
+  background: var(--bg-inset);
+}
+.module-heading {
+  margin: 0;
+}
 .module-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
-  margin-bottom: 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  width: 100%;
+  padding: 18px 20px;
+  text-align: left;
+  border-radius: 12px;
 }
-.module-head :is(h4, h5) {
+.module-head:hover .module-title {
+  color: var(--accent);
+}
+.module-title {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--text-heading);
-  line-height: 1.1;
+  line-height: 1.15;
+  color: var(--text);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.module-head .module-tags {
+  grid-column: 1;
+  grid-row: 2;
+}
+.module-chevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.expanded .module-chevron {
+  transform: translateY(2px) rotate(-135deg);
+}
+.module-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-out);
+}
+.expanded .module-panel {
+  grid-template-rows: 1fr;
+}
+.module-panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.module-panel-inner {
+  padding: 2px 20px 24px;
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 280ms var(--ease-out),
+    filter 280ms var(--ease-out);
+}
+.expanded .module-panel-inner {
+  opacity: 1;
+  filter: none;
+}
+/* The first sentence of an open write-up leads in the main ink, the rest stays muted. */
+.module-panel-inner .notes-prose > p:first-child {
+  color: var(--text);
 }
 .module-grid {
   display: grid;
@@ -614,13 +723,24 @@ function close() {
   .p-notes-inner {
     padding: 24px 18px 20px;
   }
-  .module-head :is(h4, h5) {
-    font-size: var(--text-heading);
+  .notes-block.module {
+    margin-inline: -10px;
+  }
+  .module-head {
+    padding: 16px 10px;
+  }
+  .module-panel-inner {
+    padding: 2px 10px 20px;
   }
 }
 @media print {
-  .p-notes {
+  .p-notes,
+  .module-panel {
     grid-template-rows: 1fr;
+  }
+  .module-panel-inner {
+    opacity: 1;
+    filter: none;
   }
   .p-notes-inner {
     opacity: 1;
