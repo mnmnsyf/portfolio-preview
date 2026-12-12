@@ -3,6 +3,7 @@ import './assets/main.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { reveal } from './directives/reveal'
+import { blurWords } from './directives/blurWords'
 import { initLocale } from './i18n'
 
 // After a redeploy, a cached page can request chunks that no longer exist.
@@ -30,4 +31,4 @@ measureViewport()
 window.addEventListener('resize', measureViewport)
 
 initLocale()
-createApp(App).directive('reveal', reveal).mount('#app')
+createApp(App).directive('reveal', reveal).directive('blur-words', blurWords).mount('#app')

@@ -2,9 +2,11 @@
   <div id="top" class="entry">
     <header ref="viewport" class="viewport" :data-scene="scene" :data-hero="variant">
       <div class="scene-layer">
-        <VoronoiField v-if="scene === 'voronoi'" ref="sceneRef" />
-        <JelloPlayground v-else-if="scene === 'soft'" ref="sceneRef" />
-        <SplatScene v-else ref="sceneRef" />
+        <Transition name="scene" mode="out-in">
+          <VoronoiField v-if="scene === 'voronoi'" ref="sceneRef" />
+          <JelloPlayground v-else-if="scene === 'soft'" ref="sceneRef" />
+          <SplatScene v-else ref="sceneRef" />
+        </Transition>
       </div>
       <div class="viewport-shade" aria-hidden="true"></div>
       <SplatTitle
@@ -14,17 +16,24 @@
       />
 
       <div class="viewport-inner">
-        <a v-if="variant === 'bolder'" class="text-link scene-proof" :href="current.proofHref">
-          {{ t(current.proof) }} <span aria-hidden="true">→</span>
-        </a>
+        <Transition name="swap" mode="out-in">
+          <a
+            v-if="variant === 'bolder'"
+            :key="scene"
+            class="text-link scene-proof"
+            :href="current.proofHref"
+          >
+            {{ t(current.proof) }} <span aria-hidden="true">→</span>
+          </a>
+        </Transition>
         <div class="stage-copy" :class="{ 'is-splat': splatTitle }">
           <h1 class="hero-title">{{ t(site.name) }}</h1>
-          <p v-if="locale === 'zh'" class="hero-role">
+          <p v-if="locale === 'zh'" v-blur-words="80" class="hero-role">
             图形与游戏开发：<em>渲染</em>、<em>物理仿真</em>、高性能 <em>C++ 引擎系统</em>。
           </p>
-          <p v-else class="hero-role">
-            Graphics engineer building <em>rendering</em>, <em>simulation</em>{{ ' ' }}
-            &amp; <span class="nowrap">real-time</span> <em>C++ engine systems</em>.
+          <p v-else v-blur-words="80" class="hero-role">
+            Graphics engineer building <em>rendering</em>, <em>simulation</em>{{ ' ' }} &amp;
+            <span class="nowrap">real-time</span> <em>C++ engine systems</em>.
           </p>
           <dl class="hero-facts">
             <div v-for="fact in facts" :key="fact.label">
@@ -37,12 +46,22 @@
               {{ t('Explore flagship work') }} <span aria-hidden="true">→</span>
             </button>
             <a class="button" :href="email">{{ t('Get in touch') }}</a>
-            <p v-if="variant !== 'bolder'" class="hero-hint">{{ t(current.hint) }}</p>
+            <Transition name="swap" mode="out-in">
+              <p v-if="variant !== 'bolder'" :key="scene" class="hero-hint">
+                {{ t(current.hint) }}
+              </p>
+            </Transition>
           </div>
         </div>
 
         <div class="dock" data-no-site>
-          <div class="segmented" role="radiogroup" :aria-label="t('Viewport scene')">
+          <div
+            ref="segmented"
+            class="segmented"
+            role="radiogroup"
+            :aria-label="t('Viewport scene')"
+          >
+            <span class="segmented-thumb" aria-hidden="true" :style="thumbStyle"></span>
             <button
               v-for="item in scenes"
               :key="item.id"
@@ -55,9 +74,15 @@
             </button>
           </div>
           <button type="button" class="dock-reset" @click="resetScene">
-            {{ t(current.reset) }}
+            <Transition name="swap" mode="out-in">
+              <span :key="scene">{{ t(current.reset) }}</span>
+            </Transition>
           </button>
-          <p v-if="variant === 'bolder'" class="hero-hint dock-hint">{{ t(current.hint) }}</p>
+          <Transition name="swap" mode="out-in">
+            <p v-if="variant === 'bolder'" :key="scene" class="hero-hint dock-hint">
+              {{ t(current.hint) }}
+            </p>
+          </Transition>
         </div>
       </div>
     </header>
@@ -114,7 +139,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import { navLinks, site } from '@/data/site'
 import { projectGroups } from '@/data/projects'
 import { locale, t } from '@/i18n'
@@ -190,6 +223,20 @@ const facts = [
 const email = navLinks.find((link) => link.icon === 'mail')?.href ?? ''
 
 const scene = ref<SceneId>('voronoi')
+
+/** A single thumb slides under the selected scene instead of each button repainting. */
+const segmented = ref<HTMLElement | null>(null)
+const thumbStyle = ref<Record<string, string>>({ opacity: '0' })
+function placeThumb() {
+  const box = segmented.value
+  const active = box?.querySelector<HTMLElement>('[aria-checked="true"]')
+  if (!box || !active) return
+  thumbStyle.value = {
+    width: `${active.offsetWidth}px`,
+    height: `${active.offsetHeight}px`,
+    transform: `translate(${active.offsetLeft}px, ${active.offsetTop}px)`,
+  }
+}
 const current = computed(() => scenes.find((item) => item.id === scene.value)!)
 const sceneRef = ref<{ reset?: () => void; drop?: () => void } | null>(null)
 const viewport = ref<HTMLElement | null>(null)
@@ -218,9 +265,13 @@ function toFlagship() {
 }
 
 watch(scene, (id) => (telemetry.scene = id), { immediate: true })
+watch([scene, locale], () => nextTick(placeThumb))
 
 let observer: IntersectionObserver | undefined
 onMounted(() => {
+  placeThumb()
+  document.fonts?.ready.then(placeThumb)
+  window.addEventListener('resize', placeThumb)
   if (!viewport.value) return
   observer = new IntersectionObserver(([entry]) => {
     telemetry.live = entry?.isIntersecting ?? false
@@ -228,6 +279,7 @@ onMounted(() => {
   observer.observe(viewport.value)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', placeThumb)
   observer?.disconnect()
   telemetry.live = false
 })

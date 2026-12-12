@@ -3,7 +3,20 @@
     <div v-for="(stat, index) in stats" :key="stat.label" class="stat">
       <dt>{{ t(stat.label) }}</dt>
       <dd>
-        <span class="stat-value">{{ display[index] }}</span
+        <span class="stat-value" :class="{ rolled }">
+          <span class="sr-only">{{ text[index] }}</span>
+          <span aria-hidden="true" class="roll-row"
+            ><template v-for="(ch, i) in text[index]" :key="i"
+              ><span
+                v-if="/\d/.test(ch)"
+                class="roll"
+                :style="{ '--d': ch, '--delay': `${index * 70 + i * 55}ms` }"
+                ><span class="roll-strip"
+                  ><span v-for="n in 20" :key="n">{{ (n - 1) % 10 }}</span></span
+                ></span
+              ><span v-else class="roll-sep">{{ ch }}</span></template
+            ></span
+          ></span
         ><span class="stat-suffix">{{ stat.suffix }}</span>
       </dd>
       <p class="stat-source">{{ t(stat.source) }}</p>
@@ -44,39 +57,27 @@ const stats = [
 ]
 
 const format = new Intl.NumberFormat('en-US')
-// Server render and no-JS both show final values; the count-up is an enhancement.
-const display = ref(stats.map((stat) => format.format(stat.value)))
+const text = stats.map((stat) => format.format(stat.value))
+/**
+ * Each digit is a strip of 0-9 (twice) that rolls to its value when the strip first
+ * scrolls into view. Server render, no-JS and reduced motion show final values.
+ */
+const rolled = ref(true)
 const root = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | undefined
-let raf = 0
-
-function countUp() {
-  const start = performance.now()
-  const duration = 600
-  const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / duration)
-    const eased = 1 - Math.pow(1 - t, 4)
-    display.value = stats.map((stat) => format.format(Math.round(stat.value * eased)))
-    if (t < 1) raf = requestAnimationFrame(tick)
-  }
-  raf = requestAnimationFrame(tick)
-}
 
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !root.value) return
-  display.value = stats.map(() => '0')
+  rolled.value = false
   observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return
       observer?.disconnect()
-      countUp()
+      requestAnimationFrame(() => (rolled.value = true))
     },
-    { threshold: 0.15 },
+    { threshold: 0.3 },
   )
   observer.observe(root.value)
 })
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  cancelAnimationFrame(raf)
-})
+onBeforeUnmount(() => observer?.disconnect())
 </script>

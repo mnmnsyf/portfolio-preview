@@ -494,7 +494,49 @@
   from {
     opacity: 0;
     transform: translateY(12px);
+    filter: blur(8px);
   }
+}
+/* Word-by-word entrance for the intro line (directives/blurWords.ts). */
+/* Inline, not inline-block, so punctuation never gets its own line break. */
+.blur-word {
+  animation: blur-word var(--dur-reveal) var(--ease-out) both;
+}
+@keyframes blur-word {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+/* State swaps in the hero: the old label lifts and blurs out, the new one rises in. */
+.swap-enter-active,
+.swap-leave-active {
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out),
+    filter var(--dur) var(--ease-out);
+}
+.swap-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(6px);
+}
+.swap-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(6px);
+}
+.scene-enter-active,
+.scene-leave-active {
+  transition:
+    opacity 260ms var(--ease-out),
+    filter 260ms var(--ease-out);
+}
+.scene-enter-from,
+.scene-leave-to {
+  opacity: 0;
+  filter: blur(14px);
 }
 
 /* Scene dock: one connected segmented control plus the current scene's reset. */
@@ -507,6 +549,7 @@
   border-top: 1px solid var(--rule);
 }
 .segmented {
+  position: relative;
   display: inline-flex;
   padding: 3px;
   border: 1px solid var(--rule-strong);
@@ -531,9 +574,22 @@
 .segmented button:hover {
   color: var(--text);
 }
+.segmented button {
+  position: relative;
+  z-index: 1;
+}
 .segmented button[aria-checked='true'] {
-  background: var(--text);
   color: var(--bg);
+}
+.segmented-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--text);
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
 }
 .dock-reset {
   border: 1px solid var(--rule-strong);
@@ -743,6 +799,38 @@
 .stat-suffix {
   color: var(--accent);
 }
+/* Rolling digits: each digit is a 0-9 strip, twice over, so even a zero makes a full turn. */
+.roll-row {
+  display: inline-flex;
+  user-select: none;
+}
+.roll {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  filter: blur(0);
+}
+.roll-strip > span {
+  height: 1em;
+  line-height: 1;
+}
+.stat-value.rolled .roll-strip {
+  transform: translateY(calc((var(--d) + 10) * -1em));
+  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .stat-source {
   order: 3;
   margin-top: auto;
@@ -873,13 +961,16 @@
 .reveal {
   opacity: 0;
   transform: translateY(12px);
+  filter: blur(6px);
 }
 .reveal-in {
   opacity: 1;
   transform: none;
+  filter: none;
   transition:
-    opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
-    transform var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
+    opacity var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms),
+    filter var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -890,6 +981,7 @@
   .reveal {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
