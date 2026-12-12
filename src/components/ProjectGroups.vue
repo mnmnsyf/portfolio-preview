@@ -1,4 +1,5 @@
 <template>
+  <ProjectBackdrop :project="current" :veil="veil" />
   <div class="projects-layout">
     <nav class="project-rail" :aria-label="t('Project index')">
       <p class="rail-count">{{ entries.length }} {{ t('projects') }}</p>
@@ -45,6 +46,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ProjectGroup } from '@/data/types'
 import ProjectEntry from './ProjectEntry.vue'
+import ProjectBackdrop from './ProjectBackdrop.vue'
 import { t } from '@/i18n'
 
 /**
@@ -66,6 +68,7 @@ watch(
 )
 watch(current, () => void nextTick(centerChip))
 
+const veil = ref(0.45)
 const chips = ref<HTMLElement | null>(null)
 const list = ref<HTMLElement | null>(null)
 function centerChip() {
@@ -84,7 +87,17 @@ function spy() {
   if (!articles?.length) return
   const line = window.innerHeight * 0.35
   let id = articles[0]!.id
-  for (const article of articles) if (article.getBoundingClientRect().top <= line) id = article.id
+  let top = articles[0]!.getBoundingClientRect().top
+  for (const article of articles) {
+    const rect = article.getBoundingClientRect()
+    if (rect.top <= line) {
+      id = article.id
+      top = rect.top
+    }
+  }
+  // The scene shows through around a project's title and quiets as the reader moves into the text.
+  const depth = Math.min(Math.max((line - top) / (window.innerHeight * 0.8), 0), 1)
+  veil.value = 0.45 + 0.42 * depth * depth * (3 - 2 * depth)
   if (id === current.value) return
   current.value = id
   const hash = `#/${props.section}/${id}`
