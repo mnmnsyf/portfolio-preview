@@ -4,15 +4,27 @@
       <canvas ref="canvas" class="backdrop-canvas"></canvas>
       <div class="backdrop-veil" :style="{ opacity: veil }"></div>
       <Transition name="swap" mode="out-in">
-        <p v-if="status" :key="project ?? ''" class="backdrop-status">{{ status }}</p>
+        <div v-if="status" :key="project ?? ''" class="backdrop-status">
+          <p class="backdrop-status-title">{{ zh ? status.titleZh : status.title }}</p>
+          <Transition name="swap" mode="out-in">
+            <p
+              v-if="status.detail"
+              :key="status.detail.slice(0, 14)"
+              class="backdrop-status-detail"
+            >
+              {{ zh ? status.detailZh : status.detail }}
+            </p>
+          </Transition>
+        </div>
       </Transition>
     </div>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Backdrop, type SceneLoader } from '@/backdrop/renderer'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Backdrop, type SceneLoader, type SceneStatus } from '@/backdrop/renderer'
+import { locale } from '@/i18n'
 import type { Palette } from '@/backdrop/gl'
 import { readColor } from '@/theme'
 
@@ -26,11 +38,13 @@ const props = defineProps<{ project: string | null; veil: number }>()
 const loaders: Record<string, SceneLoader> = {
   'cesium-stochastic-splats': () => import('@/backdrop/splatScene'),
   'project-mo': () => import('@/backdrop/agentsScene'),
+  'k42-interceptor': () => import('@/backdrop/k42Scene'),
 }
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const supported = ref(true)
-const status = ref('')
+const status = ref<SceneStatus | null>(null)
+const zh = computed(() => locale.value === 'zh')
 let backdrop: Backdrop | null = null
 let resizeObserver: ResizeObserver | undefined
 let themeObserver: MutationObserver | undefined
@@ -55,7 +69,7 @@ onMounted(() => {
     supported.value = false
     return
   }
-  backdrop.onStatus = (text) => (status.value = text)
+  backdrop.onStatus = (next) => (status.value = next)
   backdrop.show(props.project)
   backdrop.start()
   resizeObserver = new ResizeObserver(() => backdrop?.resize())
@@ -104,12 +118,21 @@ onBeforeUnmount(() => {
   position: absolute;
   left: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
   bottom: 18px;
-  font-family: var(--font-mono);
+  max-width: 250px;
   font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
   color: var(--text-muted);
 }
-@media (max-width: 1100px) {
+.backdrop-status p {
+  margin: 0;
+}
+.backdrop-status-title {
+  color: var(--text);
+}
+.backdrop-status-detail {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px), (max-height: 720px) {
   .backdrop-status {
     display: none;
   }

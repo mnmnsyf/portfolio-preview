@@ -1,13 +1,12 @@
 import type { BackdropScene, SceneOptions } from './renderer'
+import { assetUrl } from '@/assetUrl'
 import {
   FULLSCREEN_VERT,
   dropTarget,
   lookAt,
-  mix,
   multiply,
   perspective,
   program,
-  rng,
   target,
   type Palette,
   type Rgb,
@@ -15,35 +14,88 @@ import {
 } from './gl'
 
 /**
- * A lattice tower of 3D Gaussian splats, drawn the way the CesiumJS work does
- * it: unsorted, with stochastic transparency (each fragment survives with
- * probability equal to its opacity, then depth-tests as if opaque). One frame
- * is noisy. While the camera moves, history is blended with a fixed weight, as
- * TAA does; when the camera holds still, frames go into a plain 1/N running
- * average and the image converges to what sorted blending would give.
+ * The tower tileset from the CesiumJS test data (286,868 Gaussians, the scene
+ * every number in the progressive-accumulation PR was measured on), drawn the
+ * way that work draws it: unsorted, with stochastic transparency. Each
+ * fragment of each Gaussian survives with probability equal to its alpha and
+ * then depth-tests as if opaque, so a single frame is noisy. While the camera
+ * moves, history is blended with a fixed weight, as TAA does; once it holds
+ * still, frames go into a plain 1/N running average and the image converges
+ * to what sorted blending would give.
+ *
+ * public/backdrop/cesium-tower.bin keeps the 180k most visible splats, most
+ * important first (so a prefix is a fair subset on phones): a 32-byte header
+ * (magic, count, bbox min, bbox max) and 16 bytes per splat: position as
+ * unorm16 in the bbox, RGB + opacity as unorm8, log scale as SPZ bytes, and
+ * the rotation quaternion's xyz as unorm8 (w >= 0).
  */
 
+const DATA_URL = '/backdrop/cesium-tower.bin'
+const TOTAL_SPLATS = 286868
+
 const SPLAT_VERT = `#version 300 es
-in vec3 aPos;
-in vec4 aColor;
-in float aScale;
-uniform mat4 uViewProj;
+layout(location = 0) in vec2 aCorner;
+layout(location = 1) in vec3 aPos;
+layout(location = 2) in vec4 aColor;
+layout(location = 3) in vec3 aScale;
+layout(location = 4) in vec3 aRot;
 uniform mat4 uView;
-uniform float uFocal;
+uniform mat4 uProj;
+uniform vec3 uMin;
+uniform vec3 uMax;
+uniform vec2 uViewport;
+uniform vec2 uFocal;
 out vec4 vColor;
+out vec2 vOffset;
+out vec3 vConic;
 flat out int vId;
 void main() {
-  vec4 view = uView * vec4(aPos, 1.0);
-  gl_Position = uViewProj * vec4(aPos, 1.0);
-  // Cover 2.5 sigma of the Gaussian on screen.
-  gl_PointSize = clamp(aScale * uFocal / max(-view.z, 0.1) * 5.0, 1.0, 96.0);
+  // Tileset space is z-up; the scene is y-up.
+  vec3 p = mix(uMin, uMax, aPos);
+  vec3 world = vec3(p.x, p.z, -p.y);
+  vec3 s = exp(aScale * 255.0 / 16.0 - 10.0);
+  vec3 q3 = aRot * 2.0 - 1.0;
+  vec4 q = vec4(q3, sqrt(max(0.0, 1.0 - dot(q3, q3))));
+  float x = q.x, y = q.y, z = q.z, w = q.w;
+  mat3 R = mat3(
+    1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y + w * z), 2.0 * (x * z - w * y),
+    2.0 * (x * y - w * z), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z + w * x),
+    2.0 * (x * z + w * y), 2.0 * (y * z - w * x), 1.0 - 2.0 * (x * x + y * y));
+  mat3 M = R * mat3(s.x, 0.0, 0.0, 0.0, s.y, 0.0, 0.0, 0.0, s.z);
+  mat3 swap = mat3(1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0);
+  mat3 W = mat3(uView) * swap;
+  mat3 cov = W * M * transpose(M) * transpose(W);
+  vec4 view = uView * vec4(world, 1.0);
+  vId = gl_InstanceID;
+  if (view.z > -0.2 || aColor.a < 0.02) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+  vec3 t = view.xyz;
+  float lim = 1.3;
+  float txz = clamp(t.x / t.z, -lim, lim) * t.z;
+  float tyz = clamp(t.y / t.z, -lim, lim) * t.z;
+  mat3 J = mat3(
+    uFocal.x / t.z, 0.0, 0.0,
+    0.0, uFocal.y / t.z, 0.0,
+    -uFocal.x * txz / (t.z * t.z), -uFocal.y * tyz / (t.z * t.z), 0.0);
+  mat3 c2 = J * cov * transpose(J);
+  float a = c2[0][0] + 0.3, b = c2[0][1], d = c2[1][1] + 0.3;
+  float det = a * d - b * b;
+  if (det <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+  float mid = 0.5 * (a + d);
+  float lambda = mid + sqrt(max(0.1, mid * mid - det));
+  float radius = min(ceil(3.0 * sqrt(lambda)), 256.0);
+  vConic = vec3(d, -b, a) / det;
+  vOffset = aCorner * radius;
   vColor = aColor;
-  vId = gl_VertexID;
+  vec4 clip = uProj * view;
+  clip.xy += vOffset / uViewport * 2.0 * clip.w;
+  gl_Position = clip;
 }`
 
 const SPLAT_FRAG = `#version 300 es
 precision highp float;
 in vec4 vColor;
+in vec2 vOffset;
+in vec3 vConic;
 flat in int vId;
 uniform uint uFrame;
 out vec4 color;
@@ -52,12 +104,13 @@ uint hash(uint x) {
   return x;
 }
 void main() {
-  vec2 d = gl_PointCoord * 2.0 - 1.0;
-  float r2 = dot(d, d);
-  if (r2 > 1.0) discard;
-  float alpha = vColor.a * exp(-3.125 * r2);
+  vec2 d = vOffset;
+  float power = -0.5 * (vConic.x * d.x * d.x + vConic.z * d.y * d.y) - vConic.y * d.x * d.y;
+  if (power > 0.0) discard;
+  float alpha = min(0.99, vColor.a * exp(power));
+  if (alpha < 1.0 / 255.0) discard;
   uvec2 p = uvec2(gl_FragCoord.xy);
-  uint h = hash(p.x * 1973u ^ p.y * 9277u ^ uint(vId) * 26699u ^ uFrame * 104729u);
+  uint h = hash(p.x * 1973u ^ p.y * 9277u ^ hash(uint(vId) + uFrame * 104729u));
   if (float(h) / 4294967295.0 >= alpha) discard;
   color = vec4(vColor.rgb, 1.0);
 }`
@@ -86,140 +139,70 @@ const MOVE_SECONDS = 5
 const HOLD_SECONDS = 7
 
 export function create(gl: WebGL2RenderingContext, options: SceneOptions): BackdropScene {
-  const count = options.mobile ? 9000 : 26000
   const splatProgram = program(gl, SPLAT_VERT, SPLAT_FRAG)
   const accumProgram = program(gl, FULLSCREEN_VERT, ACCUM_FRAG)
   const copyProgram = program(gl, FULLSCREEN_VERT, COPY_FRAG)
+  const loc = (name: string) => gl.getUniformLocation(splatProgram, name)
   const u = {
-    viewProj: gl.getUniformLocation(splatProgram, 'uViewProj'),
-    view: gl.getUniformLocation(splatProgram, 'uView'),
-    focal: gl.getUniformLocation(splatProgram, 'uFocal'),
-    frame: gl.getUniformLocation(splatProgram, 'uFrame'),
+    view: loc('uView'),
+    proj: loc('uProj'),
+    min: loc('uMin'),
+    max: loc('uMax'),
+    viewport: loc('uViewport'),
+    focal: loc('uFocal'),
+    frame: loc('uFrame'),
     accFrame: gl.getUniformLocation(accumProgram, 'uFrame'),
     accHistory: gl.getUniformLocation(accumProgram, 'uHistory'),
     accWeight: gl.getUniformLocation(accumProgram, 'uWeight'),
     copySource: gl.getUniformLocation(copyProgram, 'uSource'),
   }
 
-  // Geometry: four tapering legs, cross bracing and a mast, plus a sparse ground ring.
-  const random = rng(4047)
-  const positions = new Float32Array(count * 3)
-  const colors = new Float32Array(count * 4)
-  const scales = new Float32Array(count)
-  const kinds = new Uint8Array(count)
-  const segments: [Rgb, Rgb][] = []
-  const leg = (h: number) => 1.25 * (1 - h / 4.6) + 0.18
-  const corners = [
-    [1, 1],
-    [1, -1],
-    [-1, -1],
-    [-1, 1],
-  ]
-  for (const [cx, cz] of corners)
-    segments.push([
-      [cx! * leg(0), 0, cz! * leg(0)],
-      [cx! * leg(4.2), 4.2, cz! * leg(4.2)],
-    ])
-  for (let h = 0.3; h < 4.2; h += 0.6) {
-    for (let c = 0; c < 4; c++) {
-      const [ax, az] = corners[c]!
-      const [bx, bz] = corners[(c + 1) % 4]!
-      const h2 = h + 0.6
-      segments.push([
-        [ax! * leg(h), h, az! * leg(h)],
-        [bx! * leg(h2), h2, bz! * leg(h2)],
-      ])
-      segments.push([
-        [bx! * leg(h), h, bz! * leg(h)],
-        [ax! * leg(h2), h2, az! * leg(h2)],
-      ])
-      segments.push([
-        [ax! * leg(h), h, az! * leg(h)],
-        [bx! * leg(h), h, bz! * leg(h)],
-      ])
-    }
-  }
-  segments.push([
-    [0, 4.2, 0],
-    [0, 5.6, 0],
-  ])
-  const lengths = segments.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]))
-  const total = lengths.reduce((s, l) => s + l, 0)
-
-  for (let i = 0; i < count; i++) {
-    let x: number, y: number, z: number
-    if (i < count * 0.72) {
-      let pick = random() * total
-      let s = 0
-      while (pick > lengths[s]! && s < segments.length - 1) pick -= lengths[s++]!
-      const [a, b] = segments[s]!
-      const k = pick / lengths[s]!
-      const j = 0.05
-      x = a[0] + (b[0] - a[0]) * k + (random() - 0.5) * j
-      y = a[1] + (b[1] - a[1]) * k + (random() - 0.5) * j
-      z = a[2] + (b[2] - a[2]) * k + (random() - 0.5) * j
-      kinds[i] = 0
-      scales[i] = 0.012 + random() * 0.016
-    } else if (i < count * 0.95) {
-      const r = 1.6 + Math.sqrt(random()) * 2.6
-      const angle = random() * Math.PI * 2
-      x = Math.cos(angle) * r
-      y = random() * 0.05
-      z = Math.sin(angle) * r
-      kinds[i] = 1
-      scales[i] = 0.018 + random() * 0.03
-    } else {
-      // A loose veil of large, faint splats around the structure: hard to sort, easy to see converge.
-      const angle = random() * Math.PI * 2
-      const r = 0.6 + random() * 2.4
-      x = Math.cos(angle) * r
-      y = 0.4 + random() * 5
-      z = Math.sin(angle) * r
-      kinds[i] = 2
-      scales[i] = 0.035 + random() * 0.05
-    }
-    positions.set([x, y, z], i * 3)
-  }
-  const tones = Array.from({ length: count }, () => random())
-
   const vao = gl.createVertexArray()!
+  const cornerBuffer = gl.createBuffer()!
+  const splatBuffer = gl.createBuffer()!
   gl.bindVertexArray(vao)
-  const buffer = (data: Float32Array, name: string, size: number) => {
-    const b = gl.createBuffer()!
-    gl.bindBuffer(gl.ARRAY_BUFFER, b)
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
-    const loc = gl.getAttribLocation(splatProgram, name)
-    gl.enableVertexAttribArray(loc)
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0)
-    return b
-  }
-  const posBuffer = buffer(positions, 'aPos', 3)
-  const colorBuffer = buffer(colors, 'aColor', 4)
-  const scaleBuffer = buffer(scales, 'aScale', 1)
+  gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuffer)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0)
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   gl.bindVertexArray(null)
 
-  function paint(palette: Palette) {
-    for (let i = 0; i < count; i++) {
-      const t = tones[i]!
-      let c: Rgb
-      let a: number
-      if (kinds[i] === 0) {
-        c = t < 0.22 ? palette.accent : mix(palette.ink, palette.bg, t * 0.35)
-        a = 0.55 + t * 0.4
-      } else if (kinds[i] === 1) {
-        c = mix(palette.ink, palette.bg, 0.55 + t * 0.3)
-        a = 0.18 + t * 0.3
-      } else {
-        c = t < 0.35 ? mix(palette.accent, palette.bg, 0.3) : mix(palette.ink, palette.bg, 0.4)
-        a = 0.1 + t * 0.2
+  let count = 0
+  let disposed = false
+  const bboxMin: Rgb = [0, 0, 0]
+  const bboxMax: Rgb = [0, 0, 0]
+  void fetch(assetUrl(DATA_URL)!)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((data) => {
+      if (disposed) return
+      const head = new DataView(data, 0, 32)
+      const stored = head.getUint32(4, true)
+      for (let k = 0; k < 3; k++) {
+        bboxMin[k] = head.getFloat32(8 + k * 4, true)
+        bboxMax[k] = head.getFloat32(20 + k * 4, true)
       }
-      colors.set([c[0], c[1], c[2], a], i * 4)
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer)
-    gl.bufferData(gl.ARRAY_BUFFER, colors, gl.STATIC_DRAW)
-  }
-  let palette = options.palette
-  paint(palette)
+      count = Math.min(stored, options.mobile ? 60000 : stored)
+      gl.bindVertexArray(vao)
+      gl.bindBuffer(gl.ARRAY_BUFFER, splatBuffer)
+      gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(data, 32, count * 16), gl.STATIC_DRAW)
+      const attr = (index: number, size: number, type: number, offset: number) => {
+        gl.enableVertexAttribArray(index)
+        gl.vertexAttribPointer(index, size, type, true, 16, offset)
+        gl.vertexAttribDivisor(index, 1)
+      }
+      attr(1, 3, gl.UNSIGNED_SHORT, 0)
+      attr(2, 4, gl.UNSIGNED_BYTE, 6)
+      attr(3, 3, gl.UNSIGNED_BYTE, 10)
+      attr(4, 3, gl.UNSIGNED_BYTE, 13)
+      gl.bindVertexArray(null)
+      accumulated = 0
+      still = 0
+    })
+    .catch(() => {
+      count = 0
+    })
+
+  let palette: Palette = options.palette
 
   let frameTarget: Target | null = null
   let history: [Target | null, Target | null] = [null, null]
@@ -248,11 +231,12 @@ export function create(gl: WebGL2RenderingContext, options: SceneOptions): Backd
   }
 
   const maxFrames = options.floatTargets ? 1024 : 64
+  const FOV = 0.62
 
   return {
     render(out, _time, dt) {
       ensureTargets(out.width, out.height)
-      if (!options.reduced) clock += dt
+      if (!options.reduced && count > 0) clock += dt
       const phase = clock % (MOVE_SECONDS + HOLD_SECONDS)
       const nowMoving = !options.reduced && phase < MOVE_SECONDS
       if (nowMoving !== moving) {
@@ -264,17 +248,18 @@ export function create(gl: WebGL2RenderingContext, options: SceneOptions): Backd
       const cycles = Math.floor(clock / (MOVE_SECONDS + HOLD_SECONDS))
       const k = Math.min(1, phase / MOVE_SECONDS)
       const eased = k * k * (3 - 2 * k)
-      const azimuth = 0.6 + (cycles + eased) * 1.1
+      const azimuth = 0.9 + (cycles + eased) * 0.9
+      const radius = 118
       const eye: Rgb = [
-        Math.cos(azimuth) * 15,
-        4.6 + Math.sin(azimuth * 0.5) * 0.8,
-        Math.sin(azimuth) * 15,
+        Math.cos(azimuth) * radius,
+        -6 + Math.sin(azimuth * 0.5) * 8,
+        Math.sin(azimuth) * radius,
       ]
       const aspect = width / height
       const wide = !options.mobile && aspect >= 1
-      const proj = perspective(0.62, aspect, 0.1, 80, wide ? -0.62 : 0, wide ? -0.18 : -0.3)
-      const view = lookAt(eye, [0, 2.6, 0])
-      const viewProj = multiply(proj, view)
+      const proj = perspective(FOV, aspect, 1, 400, wide ? -0.5 : 0, wide ? 0 : -0.25)
+      const view = lookAt(eye, [0, 2, 0])
+      const fy = height / 2 / Math.tan(FOV / 2)
 
       // 1. One stochastic frame.
       const fb = frameTarget!
@@ -283,18 +268,23 @@ export function create(gl: WebGL2RenderingContext, options: SceneOptions): Backd
       gl.clearColor(palette.bg[0], palette.bg[1], palette.bg[2], 1)
       gl.clearDepth(1)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      gl.enable(gl.DEPTH_TEST)
-      gl.depthFunc(gl.LESS)
-      gl.disable(gl.BLEND)
-      gl.useProgram(splatProgram)
-      gl.uniformMatrix4fv(u.viewProj, false, viewProj)
-      gl.uniformMatrix4fv(u.view, false, view)
-      gl.uniform1f(u.focal, height / 2 / Math.tan(0.31))
-      gl.uniform1ui(u.frame, frameIndex++)
-      gl.bindVertexArray(vao)
-      gl.drawArrays(gl.POINTS, 0, count)
-      gl.bindVertexArray(null)
-      gl.disable(gl.DEPTH_TEST)
+      if (count > 0) {
+        gl.enable(gl.DEPTH_TEST)
+        gl.depthFunc(gl.LESS)
+        gl.disable(gl.BLEND)
+        gl.useProgram(splatProgram)
+        gl.uniformMatrix4fv(u.view, false, view)
+        gl.uniformMatrix4fv(u.proj, false, proj)
+        gl.uniform3fv(u.min, bboxMin)
+        gl.uniform3fv(u.max, bboxMax)
+        gl.uniform2f(u.viewport, width, height)
+        gl.uniform2f(u.focal, fy, fy)
+        gl.uniform1ui(u.frame, frameIndex++)
+        gl.bindVertexArray(vao)
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
+        gl.bindVertexArray(null)
+        gl.disable(gl.DEPTH_TEST)
+      }
 
       // 2. Fold it into history: fixed weight while moving, 1/N while still.
       let weight: number
@@ -326,24 +316,41 @@ export function create(gl: WebGL2RenderingContext, options: SceneOptions): Backd
     },
     setPalette(next) {
       palette = next
-      paint(next)
       accumulated = 0
       still = 0
     },
     status() {
-      const n = `${Math.round(count / 1000)}k splats`
-      return moving ? `${n} · moving · TAA` : `${n} · still · ${Math.min(still, maxFrames)} frames`
+      const shown = count.toLocaleString('en-US')
+      const total = TOTAL_SPLATS.toLocaleString('en-US')
+      const frames = Math.min(still, maxFrames)
+      if (count === 0)
+        return {
+          title: 'Loading the CesiumJS tower capture…',
+          detail: '',
+          titleZh: '正在加载 CesiumJS 塔的扫描数据…',
+          detailZh: '',
+        }
+      return {
+        title: `Live in your browser: the CesiumJS tower scan, ${shown} of its ${total} Gaussian splats, drawn unsorted.`,
+        detail: moving
+          ? 'Camera moving: single frames are noisy, so they are blended the way TAA does.'
+          : `Camera still: every frame counts equally. ${frames} frames averaged, converging to the sorted image.`,
+        titleZh: `浏览器里实时渲染的 CesiumJS 塔扫描：${total} 个 Gaussian splat 中的 ${shown} 个，不排序。`,
+        detailZh: moving
+          ? '相机移动中：单帧有噪点，按 TAA 的方式混合。'
+          : `相机静止：每帧等权平均，已累积 ${frames} 帧，正在收敛到排序渲染的画面。`,
+      }
     },
     settled() {
-      return options.reduced && still >= maxFrames
+      return options.reduced && count > 0 && still >= maxFrames
     },
     dispose() {
+      disposed = true
       dropTarget(gl, frameTarget)
       dropTarget(gl, history[0])
       dropTarget(gl, history[1])
-      gl.deleteBuffer(posBuffer)
-      gl.deleteBuffer(colorBuffer)
-      gl.deleteBuffer(scaleBuffer)
+      gl.deleteBuffer(cornerBuffer)
+      gl.deleteBuffer(splatBuffer)
       gl.deleteVertexArray(vao)
       gl.deleteProgram(splatProgram)
       gl.deleteProgram(accumProgram)

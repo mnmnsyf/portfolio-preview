@@ -458,7 +458,13 @@ export function create(gl: WebGL2RenderingContext, options: SceneOptions): Backd
       paintMap()
     },
     status() {
-      return `${count.toLocaleString('en-US')} agents · ${SITES} plots · hash ${HASH} m`
+      const n = count.toLocaleString('en-US')
+      return {
+        title: `Simulated live: ${n} soldiers in squads of 32 fighting over ${SITES} Voronoi plots.`,
+        detail: `Each squad heads for a plot on the moving front line; a ${HASH} m spatial hash keeps soldiers apart. Tinted cells are occupied.`,
+        titleZh: `实时模拟：${n} 名士兵，每 32 人一队，争夺 ${SITES} 块 Voronoi 地块。`,
+        detailZh: `每队奔向移动前线上的地块，${HASH} 米的空间哈希让士兵互相避开，着色格子表示有人占据。`,
+      }
     },
     settled() {
       return options.reduced && frames > 2

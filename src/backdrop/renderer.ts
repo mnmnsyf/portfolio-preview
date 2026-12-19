@@ -22,11 +22,18 @@ export interface BackdropScene {
   render(out: Target, time: number, dt: number): void
   resize?(width: number, height: number): void
   setPalette(palette: Palette): void
-  /** A one-line live readout, e.g. "still · 48 frames". */
-  status(): string
+  /** A plain-language caption: what the scene is, then what it is doing right now. */
+  status(): SceneStatus
   /** True when another frame would look the same (used with reduced motion). */
   settled?(): boolean
   dispose(): void
+}
+
+export interface SceneStatus {
+  title: string
+  detail: string
+  titleZh: string
+  detailZh: string
 }
 
 export type SceneFactory = (gl: WebGL2RenderingContext, options: SceneOptions) => BackdropScene
@@ -81,7 +88,7 @@ export class Backdrop {
   private options: SceneOptions
   private wanted: string | null = null
   private dirty = true
-  onStatus?: (text: string) => void
+  onStatus?: (status: SceneStatus | null) => void
   private statusAt = 0
 
   constructor(
@@ -210,7 +217,7 @@ export class Backdrop {
     }
     if (now - this.statusAt > 250) {
       this.statusAt = now
-      this.onStatus?.(active?.status() ?? '')
+      this.onStatus?.(active?.status() ?? null)
     }
     this.raf = requestAnimationFrame(this.tick)
   }
